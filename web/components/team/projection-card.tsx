@@ -16,6 +16,9 @@ export function ProjectionCard({ profile }: { profile: TeamProfile }) {
   const fcs = teamDivision(profile.team) === "fcs"
   const proj = profile.projection
   const conf = profile.team.conference ?? "conference"
+  // Once the official field is in (#214), a team is in it or not: no chance to show.
+  const fieldSet = proj?.playoff_field_set === true
+  const madeField = fieldSet && proj?.playoff_prob === 1
   const rec = record(profile.wins, profile.losses, profile.ties)
 
   return (
@@ -32,10 +35,13 @@ export function ProjectionCard({ profile }: { profile: TeamProfile }) {
           {proj?.conference_title_prob != null && (
             <Stat label={`Wins the ${conf}`} value={chance(proj.conference_title_prob)} />
           )}
-          {proj?.playoff_prob != null && (
-            <Stat label="Makes the playoff" value={chance(proj.playoff_prob)} />
-          )}
-          {proj?.champion_prob != null && (
+          {proj?.playoff_prob != null &&
+            (fieldSet ? (
+              <Stat label="Playoff" value={madeField ? "Made it" : "Missed it"} />
+            ) : (
+              <Stat label="Makes the playoff" value={chance(proj.playoff_prob)} />
+            ))}
+          {proj?.champion_prob != null && (!fieldSet || madeField) && (
             <Stat label="Wins the title" value={chance(proj.champion_prob)} />
           )}
         </dl>
@@ -46,15 +52,30 @@ export function ProjectionCard({ profile }: { profile: TeamProfile }) {
         )}
         {proj && <WinHistogram dist={proj.win_dist} school={profile.team.school} />}
         <p className="max-w-[70ch] text-sm text-muted-foreground">
-          {fcs
-            ? proj
-              ? "Each remaining game uses TSI's published prediction, and in every simulated season each team can be better or worse than its rating for the rest of the year. Conference titles follow the simulated standings; FCS playoff odds are on the FCS playoffs page."
-              : "The season projection appears after the next nightly update."
-            : proj
-              ? "Each remaining game uses TSI's published prediction, and in every simulated season each team can be better or worse than its rating for the rest of the year. Conference title games follow the simulated standings (simplified tiebreakers) and count as a win; the playoff field follows the simulated Résumé rankings (see the Playoff page)."
-              : "The season projection appears after the next nightly update."}
+          {proj
+            ? projectionNote(proj, fcs)
+            : "The season projection appears after the next nightly update."}
         </p>
       </div>
     </section>
   )
+}
+
+type Projection = NonNullable<TeamProfile["projection"]>
+
+/** How the numbers are made, and what the playoff ones mean before and after the field is set. */
+function projectionNote(proj: Projection, fcs: boolean): string {
+  const method =
+    "Each remaining game uses TSI's published prediction, and in every simulated season each team can be better or worse than its rating for the rest of the year."
+  if (proj.playoff_field_set) {
+    const page = fcs ? "the FCS Playoffs page" : "the Playoffs page"
+    const made = proj.playoff_prob === 1
+    const bracket = made
+      ? `The chance to win the title plays out the official bracket (see ${page}); projected wins leave out playoff games still to come.`
+      : `The playoff field is set: the official bracket is on ${page}.`
+    return `${method} ${bracket}`
+  }
+  return fcs
+    ? `${method} Conference titles follow the simulated standings; FCS playoff odds are on the FCS Playoffs page.`
+    : `${method} Conference title games follow the simulated standings (simplified tiebreakers) and count as a win; the playoff field follows the simulated Résumé rankings (see the Playoffs page).`
 }
