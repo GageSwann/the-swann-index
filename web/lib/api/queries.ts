@@ -111,7 +111,7 @@ export async function getGame(id: number): Promise<GameCenter | null> {
   return orNull(`/cfb/games/${id}`, result)
 }
 
-/** CFP or FCS playoff odds and a projected bracket; null outside the regular season. */
+/** CFP or FCS playoff odds and a bracket (official once the field is set); null without odds. */
 export async function getPlayoff(
   division: Division = "fbs",
   season?: number,

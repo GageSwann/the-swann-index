@@ -6,8 +6,8 @@ import type { Playoff, PlayoffGame, PlayoffTeam } from "@/lib/api/types"
  *
  * Each slot is a seed in the projected field or the winner of a game in the previous round.
  * In each game the team with the better chance of reaching the next round (the round's
- * `advance` odds) moves on, all the way to a projected champion. With the official FCS
- * bracket (#157), a game the two teams really play shows its score once final (the winner
+ * `advance` odds) moves on, all the way to a projected champion. With an official
+ * bracket (#157, #213), a game the two teams really play shows its score once final (the winner
  * moves on) or TSI's win chance before (the favorite moves on).
  *
  * Vertical order comes from walking back from the championship: a game fed by two games

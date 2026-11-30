@@ -75,8 +75,8 @@ export interface paths {
         /**
          * Get Playoff
          * @description Playoff odds, fair futures odds and a projected bracket: the College Football
-         *     Playoff (`fbs`, regular season) or the 24-team FCS playoff (`fcs`; once the field is
-         *     set, the official bracket with the real games: `official`, `games`).
+         *     Playoff (`fbs`) or the 24-team FCS playoff (`fcs`). Once the field is set and entered,
+         *     the official bracket with the real games: `official`, `games`.
          */
         get: operations["get_playoff"];
         put?: never;

@@ -2645,7 +2645,7 @@
     },
     "/cfb/playoff": {
       "get": {
-        "description": "Playoff odds, fair futures odds and a projected bracket: the College Football\nPlayoff (`fbs`, regular season) or the 24-team FCS playoff (`fcs`; once the field is\nset, the official bracket with the real games: `official`, `games`).",
+        "description": "Playoff odds, fair futures odds and a projected bracket: the College Football\nPlayoff (`fbs`) or the 24-team FCS playoff (`fcs`). Once the field is set and entered,\nthe official bracket with the real games: `official`, `games`.",
         "operationId": "get_playoff",
         "parameters": [
           {

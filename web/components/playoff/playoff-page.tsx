@@ -16,6 +16,15 @@ const PLAYOFF_HREF: Record<Division, string> = {
   fcs: cfb.playoffs("fcs"),
 }
 
+/** Under an official bracket (FCS #157, CFP #213). */
+const OFFICIAL_BRACKET = (
+  <>
+    The official field and seeds. Finished games show the final score; scheduled games show
+    TSI&apos;s win chance, and its favorite moves on. Later rounds follow the team more likely to
+    get there. Updated every night as results come in.
+  </>
+)
+
 const COPY: Record<
   Division,
   {
@@ -24,7 +33,7 @@ const COPY: Record<
     bracket: ReactNode
     odds: ReactNode
     offSeason: string
-    official?: { bracket: ReactNode; odds: ReactNode }
+    official: { field: string; bracket: ReactNode; odds: ReactNode }
   }
 > = {
   fbs: {
@@ -49,7 +58,19 @@ const COPY: Record<
       </>
     ),
     offSeason:
-      "Playoff odds run during the regular season, from the nightly simulation. Once the real field is set, they stop until next season.",
+      "Playoff odds run during the season, from the nightly simulation. The official bracket and its odds appear here once the field is set.",
+    official: {
+      field: "Who wins the 12-team playoff",
+      bracket: OFFICIAL_BRACKET,
+      odds: (
+        <>
+          In each simulated playoff, finished games stand as played and every remaining game is
+          played with TSI&apos;s predictions: first-round games at the higher seed, the rest at
+          neutral sites. Title odds are TSI&apos;s title chance as fair American odds (no vig), not
+          a betting line.
+        </>
+      ),
+    },
   },
   fcs: {
     title: "FCS playoffs",
@@ -76,13 +97,8 @@ const COPY: Record<
     offSeason:
       "FCS playoff odds run during the regular season, from the nightly simulation, and follow the real bracket once the field is set.",
     official: {
-      bracket: (
-        <>
-          The official field and seeds. Finished games show the final score; scheduled games show
-          TSI&apos;s win chance, and its favorite moves on. Later rounds follow the team more likely
-          to get there. Updated every night as results come in.
-        </>
-      ),
+      field: "Who wins the 24-team FCS playoff",
+      bracket: OFFICIAL_BRACKET,
       odds: (
         <>
           In each simulated playoff, finished games stand as played and every remaining game is
@@ -106,8 +122,8 @@ export async function PlayoffPage({ division }: { division: Division }) {
       <div>
         <PageHeading title={copy.title}>
           {playoff ? `${weekLabel(playoff)}. Updated ${formatDay(playoff.as_of)}. ` : ""}
-          {copy.field}, from {playoff?.sims?.toLocaleString("en-US") ?? "10,000"} simulated seasons
-          of TSI&apos;s predictions.
+          {official?.field ?? copy.field}, from {playoff?.sims?.toLocaleString("en-US") ?? "10,000"}{" "}
+          simulated seasons of TSI&apos;s predictions.
         </PageHeading>
         <DivisionNav current={division} hrefs={PLAYOFF_HREF} label="Playoff division" />
       </div>
