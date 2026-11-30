@@ -3,6 +3,7 @@ import { DivisionNav } from "@/components/ui/division-nav"
 import { getRankings } from "@/lib/api/queries"
 import type { RankingType } from "@/lib/api/types"
 import type { DivisionView } from "@/lib/divisions"
+import { weekLabel } from "@/lib/format/season"
 import { formatShortDay, formatUpdated } from "@/lib/format/time"
 import { cfb } from "@/lib/routes"
 
@@ -59,7 +60,7 @@ export async function RankingsPage({
   return (
     <>
       <PageHeading title={TITLE[division]}>
-        Week {power.week}, {power.season}. Updated {formatUpdated(power.as_of)}.
+        {weekLabel(power)}. Updated {formatUpdated(power.as_of)}.
         {/* Phones: the list's Δ heading and the movers panel say it (#164). */}
         {since && (
           <span className="max-sm:hidden"> Arrows show each team&apos;s move since {since}.</span>

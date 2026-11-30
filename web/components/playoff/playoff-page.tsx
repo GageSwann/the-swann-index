@@ -4,6 +4,7 @@ import { PageHeading } from "@/components/layout/page-heading"
 import { DivisionNav } from "@/components/ui/division-nav"
 import { getPlayoff } from "@/lib/api/queries"
 import type { Division } from "@/lib/divisions"
+import { weekLabel } from "@/lib/format/season"
 import { formatDay } from "@/lib/format/time"
 import { cfb } from "@/lib/routes"
 
@@ -104,9 +105,7 @@ export async function PlayoffPage({ division }: { division: Division }) {
     <div className="space-y-10">
       <div>
         <PageHeading title={copy.title}>
-          {playoff
-            ? `Week ${playoff.week}, ${playoff.season}. Updated ${formatDay(playoff.as_of)}. `
-            : ""}
+          {playoff ? `${weekLabel(playoff)}. Updated ${formatDay(playoff.as_of)}. ` : ""}
           {copy.field}, from {playoff?.sims?.toLocaleString("en-US") ?? "10,000"} simulated seasons
           of TSI&apos;s predictions.
         </PageHeading>

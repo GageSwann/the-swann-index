@@ -2,13 +2,14 @@ import type { MetadataRoute } from "next"
 
 import { getMeta, getTeams } from "@/lib/api/queries"
 import { cfb } from "@/lib/routes"
+import { currentScheduleWeek } from "@/lib/schedule-week"
 import { SITE_URL } from "@/lib/site"
 
 /** Main pages, the current week and every FBS and FCS team page (used once indexing is on). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [meta, teams] = await Promise.all([getMeta(), getTeams({ division: "all" })])
   const season = meta.season
-  const week = Math.max(1, meta.week)
+  const week = currentScheduleWeek(meta)
   const pages = [
     cfb.home,
     cfb.rankings(),

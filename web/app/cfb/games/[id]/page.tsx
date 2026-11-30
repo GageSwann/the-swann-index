@@ -14,13 +14,14 @@ import { PageHeading } from "@/components/layout/page-heading"
 import { getGame, getMeta, getTeam, getWeekGames } from "@/lib/api/queries"
 import { pageMeta } from "@/lib/metadata"
 import { chance, points } from "@/lib/format/numbers"
+import { apiWeek, currentScheduleWeek } from "@/lib/schedule-week"
 
 type Props = PageProps<"/cfb/games/[id]">
 
 /** Prerender this week's games; any other game renders on first visit and is cached. */
 export async function generateStaticParams() {
   const meta = await getMeta()
-  const board = await getWeekGames(meta.season, Math.max(1, meta.week))
+  const board = await getWeekGames(meta.season, ...apiWeek(currentScheduleWeek(meta)))
   return board.games.map((g) => ({ id: String(g.id) }))
 }
 

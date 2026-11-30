@@ -1,4 +1,5 @@
 import { getRankings } from "@/lib/api/queries"
+import { weekLabel } from "@/lib/format/season"
 import { signed } from "@/lib/format/numbers"
 import { Display, OG, OG_SIZE, OgLogo, ogImage } from "@/lib/og/frame"
 
@@ -22,7 +23,7 @@ export default async function Image() {
           style={{ display: "flex", fontSize: 30, color: OG.muted, marginTop: 18, lineHeight: 1.3 }}
         >
           {rankings
-            ? `Week ${rankings.week}, ${rankings.season}. Each record against its schedule.`
+            ? `${weekLabel(rankings)}. Each record against its schedule.`
             : "College football rankings from this season's games only."}
         </div>
       </div>
