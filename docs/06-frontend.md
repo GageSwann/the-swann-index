@@ -68,6 +68,7 @@ The owner's brief: how light behaves, not a retro neon theme. Glows and a light 
 | `/cfb/rankings/power`, `/cfb/rankings/fcs/power` | The Power rankings at their own address (#205): the Résumé / Power switch moves between the two pages (prefetched, replacing the history entry; the Top 25 / conference filters carry over, per division, #206), the division links keep the ranking, the nightly refresh warms both, every "Full Rankings" link next to a Power list points here |
 | `/cfb/schedule` → `/cfb/schedule/[season]/[week]` | **Schedule**, the matchup board for the week (defaults to current week), games with an FBS team (`/week/...` until #184) |
 | `/cfb/schedule/[season]/[week]/fcs`, `…/all` | the same board for games with an FCS team, or either (#115) |
+| `/cfb/schedule/[season]/bowls` (and `/fcs`, `/all`) | **Bowl Season** (#212): every bowl, playoff and late FCS playoff game, by day; what `/cfb/schedule` opens from the Monday after Army–Navy (`lib/schedule-week.ts`) |
 | `/cfb/games/[id]` | **Game center** |
 | `/cfb/teams/[slug]` | **Team page** |
 | `/cfb/playoffs` | **CFP projections + bracket** (#101); `/cfb/playoffs/fcs`: FCS playoff (#125) (`/playoff` until #184) |

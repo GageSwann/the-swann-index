@@ -4,25 +4,36 @@ Work one item at a time: build → test → tick → commit, then stop for revie
 
 ---
 
-## Now: confirm the Neon cuts hold (Nov 20 – Dec 1)
+## Now: the end of the season (Nov 30, 2026 on)
+
+- [x] **Army–Navy week, then Bowl Season (#212, owner, 2026-11-30):** Week 15 from Monday Dec 7 through Sunday Dec 13, Bowl Season from Monday Dec 14 (the morning runs). The schedule has a Bowl Season page (`/cfb/schedule/{season}/bowls`, FBS / FCS / All), and every week label follows. Rehearsed on the local copy for Dec 5 – Jan 26.
+- [x] **The season sim crashed once a conference title game was final (#212):** would have failed every nightly run from Saturday Dec 5. Fixed and tested.
+- [ ] **Check Saturday Dec 5 after the 11:00 UTC run:** green, the first finished title games' champions in, both playoff pages filled. Then Dec 7 (Week 15), Dec 13 (still Week 15) and Dec 14 (Bowl Season).
+- [ ] **Official CFP bracket (owner, 2026-11-30), like the FCS one (#157):** the field is announced Sunday Dec 6. Until it is entered the page keeps TSI's projected field, and on Dec 14 its odds stop.
+- [ ] **Nightly page warm-up in bowl season** (workflow change, ask first): from Dec 14 it visits `/cfb/schedule/2026/1` instead of `/bowls`. Cosmetic: the first visitor to the bowls page waits while it builds.
+- [ ] **Bowl games and later FCS rounds** arrive by themselves once CFBD lists them: check that bowls appear on the Bowl Season page after Dec 6, and that the FCS quarterfinals are filed under week 15.
+
+## Finished: the Neon cuts hold (Nov 20 – Nov 30)
 
 **Update 2026-11-23:** first reading 0.48 GB (Nov 20–22, see the table). The day's design work (#156–#176, ~16 web pushes) cost ~160 MB in site builds, so the Nov 24 reading will run high; from then on, batch web pushes and screenshot locally first (doc 10 §1, §9). **Checked on Nov 24 after the 11:00 UTC run:** `/cfb/playoffs/fcs` shows the official bracket with win chances; the FCS game of the week is a first-round playoff game (Harvard at Monmouth, 16 vs. its visitor); the rank arrows show the move since Nov 15 (`previous_as_of` 2026-11-15). Owner, same day: the iPhone status-bar strip matches the header in both themes, and the tab icon follows the browser's mode.
 
 **Where things stand (2026-11-20):** back online. Neon suspended the project on 2026-11-09 for going over its 5 GB monthly transfer (that period froze at 5.6 GB; doc 10 §1). On Nov 20 the owner added Neon's $5 limit increase (25 GB) for one period instead of waiting for Dec 1 (#151); the new period runs **Nov 20 – Dec 1** and started at 0 GB. The cuts (#144–#148) are live, and on the local copy an untouched month measures ~0.9 GB at worst (#154); since then the team pages, rankings, home page and week boards read less (#154, #155). Production's daily figures are still to come. **Goal:** show from real daily figures that the free 5 GB fits (target **under 80 MB a day**, half the free budget), then remove the add-on before the next period's bill.
 
 - [x] **Back online (2026-11-20, all checked):** API answers; Render manual deploy of `34e5cf8` (#146–#148, `kickoff_tbd`); nightly job re-enabled and run at 21:25 UTC (clean, Elo carry fingerprint matches production, 182 games published, Nov 9–20 picks graded, 60 pages refreshed); site redeployed after fixing Vercel's skip-build check (#151) with 13.5–13.7 and the logo widths (Playoffs nav and bracket, `/matchup` 404, This week, Navy's Dec 12 game with its "Not yet published" forecast); CI green.
-- [ ] **Neon transfer per day:** the owner sends the project's Network transfer figure each morning; record it below. Expected ~10–50 MB a day (the night's ~6.4 MB, visitors, ~18 MB per site build); it was ~300 MB. If a day runs high, measure with the transfer meter and check Vercel's ISR writes and Render's response volume.
+- [x] **Neon transfer per day:** the owner sends the project's Network transfer figure each morning; record it below. Expected ~10–50 MB a day (the night's ~6.4 MB, visitors, ~18 MB per site build); it was ~300 MB. If a day runs high, measure with the transfer meter and check Vercel's ISR writes and Render's response volume.
 
   | Date (morning) | Project total | That day |
   |---|---|---|
   | Nov 20 (period start) | 0 GB | — |
 | Nov 23 | 0.48 GB | Nov 20–22 together (no daily readings sent Nov 21–22): ~250–300 MB of one-offs on Nov 20 (rebuild + verify, ~5 site builds) leave ~180–230 MB for ~2.5 normal days, **~70–90 MB a day** |
 | Nov 24 | 0.96 GB (nightly API reading at 11:04 UTC also 0.96) | Nov 23: **~480 MB**, a design day: ~29 Vercel builds **plus 38 CI site builds** (CI's web job prerenders the site from the live API on every push to `main`, docs- and backend-only pushes too; not counted in the ~10 MB-per-push estimate), so ~67 builds at roughly 7 MB each; two nightly runs (Nov 23 11:01 and a 14:23 backup that GitHub started 11 h late, at 01:44 Nov 24, and that ran in full because the gate checks the UTC day) |
+| Nov 25 | 1.17 GB | ~210 MB: Nov 24, a design day (#193–#211) |
+| Nov 26 – Nov 30 | 1.20, 1.23, 1.26, 1.30, 1.33 GB | five untouched days: ~30, 30, 30, 40, 30 MB, **~32 MB a day (~1 GB a month)** |
 
   *Expect Nov 21 to be high:* it includes the one-off rebuild (~250 MB, #152), the rebuild's verify, today's pushes' site builds (~10 MB each) and the migrations. Nov 22 onward is the normal pattern.
 
 - [ ] **Vercel:** ISR writes grow ~60–100 a day (31K on Nov 20; were ~1,000 a day); image transformations stay under 5K (4.7K on Nov 20; logos stopped using them on Nov 23, #169) until Vercel's period resets.
-- [ ] **12.1:** a week of nightly runs that start at 11:0x UTC from cron-job.org with no 14:23 backup run (built #126; three morning runs failed on a slow CFBD before #144 fixed the client). Nov 21–23 started 11:01 UTC, but Nov 23's backup started 11 h late (01:44 UTC Nov 24) and ran in full under the old same-UTC-day gate, fixed in #191. **Count restarted Nov 24 (owner), the first day under the new 20-hour gate; ends Nov 30.** Each day: the run started 11:0x UTC by cron-job.org, and the backup (whenever GitHub starts it) logs "refreshed since … skipping the backup". So far: Nov 24 started 11:01 (backup pending) (0/7).
+- [x] **12.1:** a week of nightly runs that start at 11:0x UTC from cron-job.org with no 14:23 backup run (built #126; three morning runs failed on a slow CFBD before #144 fixed the client). Nov 21–23 started 11:01 UTC, but Nov 23's backup started 11 h late (01:44 UTC Nov 24) and ran in full under the old same-UTC-day gate, fixed in #191. **Count restarted Nov 24 (owner), the first day under the new 20-hour gate; ends Nov 30.** Each day: the run started 11:0x UTC by cron-job.org, and the backup (whenever GitHub starts it) logs "refreshed since … skipping the backup". **Done (owner, 2026-11-30):** Nov 24–30 all started at 11:01 UTC by cron-job.org; the six backups of Nov 24–29 (GitHub started them 7–9 h late) all skipped.
 - [x] **12.5:** on Sunday Nov 22, ranking arrows and biggest movers match the previous Sunday's ranks (built #134; never checked live). Nov 22 showed the move since Nov 15 as intended; on Monday the arrows reset to the move since Nov 22 (all 0), so the owner changed the rule: the week's move stays up until the next Sunday (#156). Checked live on Tuesday Nov 24: arrows still vs. Nov 15 (`previous_as_of` 2026-11-15T11:00Z), e.g. UCLA ▼7, Oklahoma ▲9.
 - [x] **Games of the week:** Kentucky at Missouri (FBS Résumé, 0.00) is the rule working: no game this week has two Résumé Top 25 teams, so the tiebreakers pick it; the replayed Sunday chose the same games (#152). The score now counts every rank in the division (#153; picks from Sunday Nov 22 on; this week's stored rows keep their old, unshown score).
 - [x] **Official FCS bracket + playoff games of the week (#157, 2026-11-23):** the FCS playoff page draws the announced bracket, played out nightly with real results; a better game added after Sunday's pick replaces it. Checked live Tuesday Nov 24: `/cfb/playoffs/fcs` shows "Bracket" with win chances, and the FCS game of the week is a first-round game (Harvard at Monmouth).
@@ -35,7 +46,7 @@ Work one item at a time: build → test → tick → commit, then stop for revie
   - [x] 6. Playoffs (bracket, odds) (#165)
   - [x] iPhone safe areas: edge to edge under the island and home bar (#165). Check on a real iPhone (newer and older).
 - [ ] **Each November, selection Sunday:** enter that season's FCS bracket in `sim/fcs_brackets.py` (seeds 1-16, the unseeded teams by the seed they visit) and confirm the quarterfinal pairings; push before the next nightly run.
-- [ ] **By Nov 30: keep or remove the Neon add-on.** If the daily figures fit (under ~80 MB a day on average), remove it so the Dec 1 period is free; if not, find the cause first.
+- [x] **By Nov 30: keep or remove the Neon add-on.** Removed: the owner moved the project back to the free plan on 2026-11-30 (untouched days ~32 MB, target 80; #212).
 
 **Checked on Nov 24 after the 11:00 UTC run (evening work of Nov 23), all as intended:** the first Neon reading from the `transfer` job (#179) was 0.96 GB, the same as the console; the run's log has no "saved component fit ... no longer matches" or "replaying all seasons" warning (#177, #146: both carries used); the page warm-up visited 59 `/cfb/...` pages, all 200 (#184); the live cards show TSI's odds under each line (USC +0.5 +105, O 53.5 +105), one-decimal chances (48.2% / 51.8%) and conference records ("10-1 (7-1)") (#188, #190). The Nov 24 Neon reading also carries ~13 more site builds from that evening (~130 MB on top of the ~160 MB design day).
 
@@ -48,7 +59,7 @@ Owner's order (2026-11-24, #192): finish and polish the rest of the CFB site fir
   - [x] The hand cursor on every button; search lists every match and scrolls (#196).
 - [x] **Home page header (#197, 2026-11-24):** "WEEK 13 · 2026 SEASON" over a "College Football" title with the update time; Résumé | Power (and FBS | FCS on phones) in the Rankings page's switch style; phones show the whole Top 25.
   - [x] Owner's review (2026-11-24, done #194): (1) the dropdown hangs to the right like the sport menus, not off to the left; (2) each result says which sport's page it opens ("CFB" now; CBB and CBASE team pages later); (3) while search is open, the sport menus don't open on hover (one header dropdown at a time); (4) less space between CBASE and the magnifying glass; (5) Vercel's build warnings checked (npm's `cache-dir` notice comes from Vercel's own environment; `unrs-resolver`'s blocked install script is lint tooling only, doc 10 §9): harmless, left as they are.
-- [ ] 13.10's sign on the Schedule cards (the home page's Game of the Week cards have it, #180). Sooner rather than later.
+- [ ] 13.10's sign on the Schedule cards (the home page's Game of the Week cards have it, #180). On hold (owner, 2026-11-30), like 13.9.
 - [ ] Phones: the sport menus (CFB, CBB, CBASE) in the phone header; phones keep the bottom bar until then. After the rest of CFB is finished.
 - [ ] The site's own home for every sport at `/`: waits for CBB and CBASE; until then `/` keeps redirecting to `/cfb` (#182).
 - [x] ~~"CBASE" is a placeholder abbreviation for college baseball (#181).~~ Kept (owner, #192): reads clearly and follows CFB / CBB; the usual alternative, "BSB", breaks the pattern.
