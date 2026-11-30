@@ -16,6 +16,7 @@ import numpy as np
 
 from tsi.sim.bracket import MeanMargin
 from tsi.sim.fcs_format import FcsFormat
+from tsi.sim.known_games import KnownGames, apply_known
 from tsi.sim.season import SimulatedGames
 
 
@@ -37,15 +38,6 @@ def fcs_field(
     candidate = ~auto_in_order & eligible[order]
     at_large = candidate & (np.cumsum(candidate, axis=1) <= open_spots)
     return order[auto_in_order | at_large].reshape(sims, fmt.field_size)
-
-
-Pair = tuple[int, int]  # two teams, lower index first
-
-
-@dataclass(frozen=True)
-class KnownGames:
-    winners: dict[Pair, int]  # finished games: pair -> the winner
-    sites: dict[Pair, tuple[int, bool]]  # scheduled or finished: pair -> (home, neutral)
 
 
 @dataclass(frozen=True)
@@ -83,7 +75,7 @@ def play_fcs_bracket(
         at_neutral = np.full(len(rows), neutral)
         decided = None
         if known is not None:
-            host, guest, at_neutral, decided = _apply_known(host, guest, at_neutral, known)
+            host, guest, at_neutral, decided = apply_known(host, guest, at_neutral, known)
         pairs = zip(host.tolist(), guest.tolist(), at_neutral.tolist(), strict=True)
         means = np.array([mean(h, g, n) for h, g, n in pairs])
         margin = means + sim.shift[rows, host] - sim.shift[rows, guest]
@@ -111,21 +103,3 @@ def play_fcs_bracket(
         finalists=np.stack([t for t, _ in semis], axis=1),
         champion=champion,
     )
-
-
-def _apply_known(
-    host: np.ndarray, guest: np.ndarray, neutral: np.ndarray, known: KnownGames
-) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """The real site of scheduled pairings, and the winner of finished ones (-1: not
-    decided). Looked up once per distinct pairing, not per simulated season."""
-    lo, hi = np.minimum(host, guest), np.maximum(host, guest)
-    pairs, inverse = np.unique(np.stack([lo, hi], axis=1), axis=0, return_inverse=True)
-    inverse = inverse.reshape(-1)
-    keys = [(int(a), int(b)) for a, b in pairs]
-    site_home = np.array([known.sites.get(k, (-1, False))[0] for k in keys])[inverse]
-    site_neutral = np.array([known.sites.get(k, (-1, False))[1] for k in keys])[inverse]
-    decided = np.array([known.winners.get(k, -1) for k in keys])[inverse]
-    scheduled = site_home >= 0
-    new_host = np.where(scheduled, site_home, host)
-    new_guest = np.where(scheduled & (site_home == guest), host, guest)
-    return new_host, new_guest, np.where(scheduled, site_neutral, neutral), decided

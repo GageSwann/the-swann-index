@@ -3,8 +3,8 @@
 Odds come from the nightly simulation: the College Football Playoff for FBS teams
 (decision #100), the 24-team FCS bracket for FCS teams (#125). Fair futures odds are the
 same chances as American odds without vig (doc 05 §7). None when the latest run has no
-playoff odds for that division. Once the FCS field is set, the FCS bracket is the official
-one, with the real games' scores and TSI's win chances (#157).
+playoff odds for that division. Once a field is set, its bracket is the official one,
+with the real games' scores and TSI's win chances (FCS #157, CFP #213).
 """
 
 from dataclasses import dataclass, field
@@ -20,8 +20,8 @@ from tsi.divisions import FCS, RATED_DIVISION
 from tsi.services.read.bracket_rounds import BracketRound, cfp_rounds, fcs_rounds
 from tsi.services.read.playoff_bracket import (
     PlayoffGameView,
-    fcs_playoff_games,
-    official_fcs_field,
+    official_field_ids,
+    playoff_games,
 )
 from tsi.sim.cfp_format import FORMAT_2026, CfpFormat
 from tsi.sim.fcs_format import FCS_FORMAT_2026, FcsFormat
@@ -110,7 +110,8 @@ def playoff(
     ]
     fcs = division == FCS
     params = run_params(session, run.id).get("sim", {})
-    official = _official(session, season, rows) if fcs and params.get("fcs_field") else None
+    field_set = params.get("fcs_field" if fcs else "cfp_field")
+    official = _official(session, season, division, rows) if field_set else None
     if official is not None:
         projected = official
     else:
@@ -133,15 +134,15 @@ def playoff(
             key=lambda r: (-r.playoff_prob, -r.champion_prob, r.team.school),
         ),
         official=official is not None,
-        games=fcs_playoff_games(session, season, now or run.run_at) if official else [],
+        games=playoff_games(session, season, division, now or run.run_at) if official else [],
     )
 
 
 def _official(
-    session: Session, season: int, rows: dict[int, "PlayoffTeam"]
+    session: Session, season: int, division: str, rows: dict[int, "PlayoffTeam"]
 ) -> list["PlayoffTeam"] | None:
     """The official field in bracket order, if every team in it has stored odds."""
-    ids = official_fcs_field(session, season)
+    ids = official_field_ids(session, season, division)
     if ids is None or any(t not in rows for t in ids):
         return None
     return [rows[t] for t in ids]

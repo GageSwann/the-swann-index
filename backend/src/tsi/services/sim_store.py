@@ -38,6 +38,7 @@ def save_season_sim(
                 "tau": projection.tau,
                 "week": projection.week,
                 "seed": DEFAULT_SEED,
+                **({"cfp_field": "official"} if projection.cfp_official else {}),
                 **({"fcs_field": "official"} if projection.fcs_official else {}),
             },
         }

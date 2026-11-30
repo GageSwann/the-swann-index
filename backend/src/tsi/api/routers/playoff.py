@@ -16,8 +16,8 @@ async def get_playoff(
     division: Literal["fbs", "fcs"] = "fbs",
 ) -> Playoff:
     """Playoff odds, fair futures odds and a projected bracket: the College Football
-    Playoff (`fbs`, regular season) or the 24-team FCS playoff (`fcs`; once the field is
-    set, the official bracket with the real games: `official`, `games`)."""
+    Playoff (`fbs`) or the 24-team FCS playoff (`fcs`). Once the field is set and entered,
+    the official bracket with the real games: `official`, `games`."""
     result = await read(
         sessions, lambda s: playoff(s, season_or_current(season, now), division, now=now)
     )

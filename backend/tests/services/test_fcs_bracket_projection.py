@@ -5,7 +5,8 @@ from datetime import UTC, datetime
 import pytest
 
 from tsi.db.queries.playoff_games import BracketMismatchError, PlayoffGame
-from tsi.services.fcs_bracket_projection import check_first_round, known_games
+from tsi.services.fcs_bracket_projection import check_first_round
+from tsi.services.official_bracket import known_games
 from tsi.sim.fcs_format import FCS_FORMAT_2026 as FMT
 
 FIELD = list(range(100, 124))  # team ids by position

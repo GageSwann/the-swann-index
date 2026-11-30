@@ -1,11 +1,12 @@
-"""A season's FCS playoff games as scheduled and played (#157): CFBD files them with notes
-"FCS Championship - First Round", ... (often as regular-season games)."""
+"""A season's playoff games as scheduled and played, found by CFBD's notes: "FCS Championship -
+First Round", ... (#157, often filed as regular-season games) and "College Football Playoff
+First Round Game", "College Football Playoff Quarterfinal at the ...", ... (#213)."""
 
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, or_, select
 from sqlalchemy.orm import Session
 
 from tsi.db.models import Game
@@ -40,6 +41,21 @@ class PlayoffGame:
 
 def fcs_playoff_schedule(session: Session, season: int) -> list[PlayoffGame]:
     """Every FCS playoff game of the season so far, by kickoff."""
+    return _schedule(session, season, Game.notes.ilike("FCS Championship%"))
+
+
+def cfp_schedule(session: Session, season: int) -> list[PlayoffGame]:
+    """Every College Football Playoff game of the season so far, by kickoff. Other bowls'
+    notes never start this way ("CFP ..." through 2023)."""
+    return _schedule(
+        session,
+        season,
+        Game.season_type == "postseason",
+        or_(Game.notes.ilike("College Football Playoff%"), Game.notes.ilike("CFP %")),
+    )
+
+
+def _schedule(session: Session, season: int, *where: ColumnElement[bool]) -> list[PlayoffGame]:
     query = (
         select(
             Game.id,
@@ -52,7 +68,7 @@ def fcs_playoff_schedule(session: Session, season: int) -> list[PlayoffGame]:
             Game.completed,
             Game.notes,
         )
-        .where(Game.season == season, Game.notes.ilike("FCS Championship%"))
+        .where(Game.season == season, *where)
         .order_by(Game.start_time, Game.id)
     )
     return [PlayoffGame(*row) for row in session.execute(query)]

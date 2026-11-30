@@ -7,14 +7,13 @@ already played count as they ended. Each conference's champion follows from the
 simulated standings (sim/conference.py): FBS title games count as a win for their
 champion; most FCS conferences have none (#125). Playoff odds follow from each
 simulated season's final records (services/season_playoffs.py: the CFP for FBS teams,
-the 24-team FCS bracket for FCS teams; regular season only). Once the FCS field is set,
-FCS odds come from the official bracket instead, into the postseason (#157,
-services/fcs_bracket_projection.py). FBS and FCS teams share
+the 24-team FCS bracket for FCS teams; regular season only). Once a field is set, its odds
+come from the official bracket instead, into the postseason (services/
+cfp_bracket_projection.py #213, fcs_bracket_projection.py #157). FBS and FCS teams share
 one simulation, so their games against each other agree. Nothing is stored here: the
 nightly `tsi run` saves the result (services/sim_store.py).
 """
 
-import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
@@ -30,6 +29,7 @@ from tsi.db.queries.teams import team_names
 from tsi.divisions import FCS, RATED_DIVISION
 from tsi.ingest.freshness import current_season
 from tsi.model.artifact import ModelArtifact
+from tsi.services.cfp_bracket_projection import official_cfp_odds
 from tsi.services.compute_rankings import Rankings, build_rankings
 from tsi.services.conference_setup import build_conferences
 from tsi.services.fcs_bracket_projection import official_fcs_odds
@@ -37,14 +37,14 @@ from tsi.services.live_inputs import LiveInputs, load_live_inputs
 from tsi.services.playoff_projection import TeamPlayoff
 from tsi.services.predict import forecast_game
 from tsi.services.season_playoffs import SeasonState, fbs_playoff, fcs_playoff
+from tsi.services.season_stakes import safe_stakes
 from tsi.sim.cfp_format import FORMAT_2026, CfpFormat
 from tsi.sim.conference import TitleResults, simulate_title, title_odds
 from tsi.sim.fcs_format import FCS_FORMAT_2026, FcsFormat
-from tsi.sim.season import DEFAULT_SIMS, RemainingGame, SimulatedGames, simulate_games, wins_added
-from tsi.sim.stakes import GameStakes, team_stakes
+from tsi.sim.season import DEFAULT_SIMS, RemainingGame, simulate_games, wins_added
+from tsi.sim.stakes import GameStakes
 from tsi.sim.uncertainty import LAST_WEEK, game_noise, rating_tau
 
-logger = logging.getLogger(__name__)
 SEASON_DAYS = 200  # far enough to reach the end of any regular season
 STAKES_DAYS = 8  # games whose stakes are measured: the coming week's (games of the week)
 
@@ -88,6 +88,7 @@ class SeasonProjection:
     game_stakes: dict[int, GameStakes] = field(default_factory=dict)
     # game id -> forecast, for every remaining regular-season game simulated (#144)
     game_forecasts: dict[int, GameOutlook] = field(default_factory=dict)
+    cfp_official: bool = False  # CFP odds come from the official bracket (#213)
     fcs_official: bool = False  # FCS odds come from the official bracket (#157)
 
 
@@ -159,6 +160,11 @@ def project_season(
     so_far = records(session, season, now)
     playoff: dict[int, TeamPlayoff] = {}
     stakes: dict[int, GameStakes] = {}
+
+    def sim_margin(a: int, b: int, neutral: bool) -> float:
+        return margin(teams[a], teams[b], neutral)
+
+    cfp_official = official_cfp_odds(session, season, now, fbs, index, simulated, sim_margin, fmt)
     if season_type == "regular":
         state = SeasonState(
             season=season,
@@ -178,26 +184,29 @@ def project_season(
             titles=titles,
             conference_of={m.team_id: m.conference for m in members},
             sim=simulated,
-            margin=lambda a, b, neutral: margin(teams[a], teams[b], neutral),
+            margin=sim_margin,
         )
         rankings = rankings or build_rankings(
             session, season, now, artifact.rating, artifact.sigma_season, live=live
         )
-        fbs_proj = fbs_playoff(session, state, rankings, artifact.sigma_season, fmt)
-        playoff = dict(fbs_proj.odds)
+        cfp_field = None
+        if cfp_official is None:
+            fbs_proj = fbs_playoff(session, state, rankings, artifact.sigma_season, fmt)
+            playoff = dict(fbs_proj.odds)
+            cfp_field = fbs_proj.field
         fcs_field = None
         if not fcs_field_set:
             fcs_proj = fcs_playoff(session, state, rankings, artifact.sigma_season, fcs_fmt)
             playoff |= fcs_proj.odds
             fcs_field = fcs_proj.field
         conference_index = {index[m.team_id]: m.conference for m in members if m.team_id in index}
-        stakes = _safe_stakes(
+        stakes = safe_stakes(
             upcoming,
             simulated,
             index,
             len(fbs),
             len(rated),
-            (fbs_proj.field, fcs_field),
+            (cfp_field, fcs_field),
             {i: titles[c].champion for i, c in conference_index.items() if c in titles},
             now + timedelta(days=STAKES_DAYS),
         )
@@ -210,14 +219,15 @@ def project_season(
             fcs,
             index,
             simulated,
-            lambda a, b, neutral: margin(teams[a], teams[b], neutral),
+            sim_margin,
             fcs_fmt,
         )  # fmt: skip
         if fcs_field_set
         else None
     )
-    if official is not None:
-        playoff |= official
+    for odds_set in (cfp_official, official):
+        if odds_set is not None:
+            playoff |= odds_set
     conference_of = {m.team_id: m.conference for m in members}
     projections = {
         t: _projection(
@@ -257,43 +267,9 @@ def project_season(
         team_names(session, rated),
         stakes,
         outlooks,
+        cfp_official=cfp_official is not None,
         fcs_official=official is not None,
     )
-
-
-def _safe_stakes(*args) -> dict[int, GameStakes]:
-    """Stakes are an extra for the games of the week: a failure here must not lose the
-    night's simulation, so it's logged and the picks go without stakes."""
-    try:
-        return _game_stakes(*args)
-    except Exception:
-        logger.exception("game stakes failed; games of the week go without them")
-        return {}
-
-
-def _game_stakes(
-    upcoming: list[UpcomingGame],  # in simulation column order
-    simulated: SimulatedGames,
-    index: dict[int, int],  # team id -> simulation index
-    n_fbs: int,
-    n_rated: int,
-    fields: tuple[np.ndarray | None, np.ndarray | None],  # FBS, FCS playoff fields
-    champion: dict[int, np.ndarray],  # simulation index -> its conference's champion
-    until: datetime,
-) -> dict[int, GameStakes]:
-    """Stakes of each game before `until` between two rated teams (#141)."""
-    out: dict[int, GameStakes] = {}
-    for j, g in enumerate(upcoming):
-        home, away = index[g.home_id], index[g.away_id]
-        if g.start_time is None or g.start_time >= until or max(home, away) >= n_rated:
-            continue
-        home_won = simulated.home_wins[:, j]
-
-        def side(i: int, won: np.ndarray):
-            return team_stakes(i, won, fields[0] if i < n_fbs else fields[1], champion.get(i))
-
-        out[g.id] = GameStakes(side(home, home_won), side(away, ~home_won))
-    return out
 
 
 def _projection(

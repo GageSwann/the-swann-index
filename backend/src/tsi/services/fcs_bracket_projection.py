@@ -21,11 +21,12 @@ from tsi.db.queries.playoff_games import (
     official_field,
 )
 from tsi.services.fcs_playoff_projection import bracket_odds
+from tsi.services.official_bracket import known_games
 from tsi.services.playoff_projection import TeamPlayoff
 from tsi.sim.bracket import MeanMargin
 from tsi.sim.fcs_brackets import FCS_BRACKETS, OfficialBracket
 from tsi.sim.fcs_format import FcsFormat
-from tsi.sim.fcs_playoff import KnownGames, play_fcs_bracket
+from tsi.sim.fcs_playoff import play_fcs_bracket
 from tsi.sim.season import SimulatedGames
 
 logger = logging.getLogger(__name__)
@@ -40,21 +41,6 @@ def check_first_round(field: Sequence[int], games: Sequence[PlayoffGame], fmt: F
             f"first round differs from CFBD: {len(entered - scheduled)} entered pairings "
             f"aren't scheduled, {len(scheduled - entered)} scheduled ones aren't entered"
         )
-
-
-def known_games(games: Sequence[PlayoffGame], index: dict[int, int]) -> KnownGames:
-    """Decided winners and real sites, in simulation indexes."""
-    winners: dict[tuple[int, int], int] = {}
-    sites: dict[tuple[int, int], tuple[int, bool]] = {}
-    for g in games:
-        if g.home_id not in index or g.away_id not in index:
-            continue
-        home, away = index[g.home_id], index[g.away_id]
-        pair = (min(home, away), max(home, away))
-        sites[pair] = (home, bool(g.neutral))
-        if g.winner is not None:
-            winners[pair] = index[g.winner]
-    return KnownGames(winners, sites)
 
 
 def official_fcs_odds(

@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from tsi.db.queries.schedule import UpcomingGame
-from tsi.services.season_sim import _game_stakes
+from tsi.services.season_stakes import game_stakes
 from tsi.sim.season import SimulatedGames
 
 NOW = datetime(2026, 11, 8, 11, 0, tzinfo=UTC)
@@ -26,7 +26,7 @@ def test_stakes_for_games_in_the_window_between_rated_teams() -> None:
     field = np.array([[0], [0], [1], [0]])  # team 10 in the field in seasons 1, 2 and 4
     champion = {0: np.array([0, 0, 1, 1]), 1: np.array([0, 0, 1, 1])}
 
-    stakes = _game_stakes(upcoming, sim, index, 2, 2, (field, None), champion,
+    stakes = game_stakes(upcoming, sim, index, 2, 2, (field, None), champion,
                           NOW + timedelta(days=8))  # fmt: skip
 
     assert set(stakes) == {1}  # game 2 has an unrated team; game 3 is after the window
