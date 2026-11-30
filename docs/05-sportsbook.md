@@ -142,7 +142,7 @@ The forecasts use the production artifact, so the stack weights are in-sample fo
 FCS teams run in the same simulation. Conference champions come from the simulated standings (only the SWAC plays a title game). The 24-team FCS playoff (`sim/fcs_format.py`): automatic bids for the Big Sky, CAA, Ivy, MVFC, NEC, OVC, Patriot, Pioneer, Southern, Southland and UAC champions (the best-placed eligible team if the champion can't go), at-large by the simulated FCS Résumé, 16 seeds (1–8 with byes, 9–16 hosting the unseeded teams), the better seed hosting until the final in Nashville; SWAC and MEAC don't take part; teams in their first four FCS seasons after D-II/III and teams about to move to FBS are ineligible. As of selection day 2022–25 the FCS Résumé picked 88 of the 96 real playoff teams (Power 73). The FBS τ fits FCS teams too (× 1.0 best on FCS win totals). **Once the real field is scheduled** the FCS odds come from the official bracket (#157, `services/fcs_bracket_projection.py`): the 24 teams by position from `sim/fcs_brackets.py` (entered by hand on selection Sunday; the nightly run checks its first round against CFBD's games and ignores it on any mismatch), finished playoff games keep their winner, scheduled ones are played at their real site, later rounds at the better seed until the neutral final. It runs into the postseason, after the CFP's draws so FBS odds are unchanged, and the run's `params.sim.fcs_field = "official"` tells the page to draw the real bracket.
 
 ### 7.4 Playoff odds (#100)
-In every simulated season (regular season only; once the real CFP field is set, the projection stops; the FCS one switches to the official bracket, §7 above):
+In every simulated season (regular season only; once the real CFP field is entered, the official bracket takes over, §7.6; the FCS one likewise, §7.5):
 1. **Committee stand-in = the Résumé ranking** on each team's simulated final record: SOR from a per-team lookup table over its full regular schedule (opponents' current ratings), plus the simulated conference title game (`sim/resume_sim.py`); ties broken like the stored ranking (more wins, then rating).
 2. **Field and seeds** under the format config (`sim/cfp_format.py`, §7.2): the ACC/Big Ten/Big 12/SEC champions, the highest-ranked group-of-six team, Notre Dame if top 12, then at-large by rank; seeds by rank (`sim/cfp.py`).
 3. **Bracket**: first round at the higher seed's home, then neutral sites; means from the published model (cached per pairing), plus the simulation's rating shifts and game noise (`sim/bracket.py`).
@@ -157,6 +157,9 @@ Why Résumé: as of the first bowl of 2014–2025, under each season's rules (to
 | Power | 26 | 18 |
 
 Checks on dev (week 9): the field averages 12.0000 teams, byes 4.0000, quarterfinalists 8, semifinalists 4, finalists 2, champions 1; every seed is filled once per simulation; at least one group-of-six team is always in (1.13 on average).
+
+### 7.6 The official CFP bracket (#213)
+From the first run after the announcement, the odds come from the real field (`sim/cfp_brackets.py`, 12 slugs by seed, entered by hand on selection Sunday) instead of the simulated one: finished games keep their winner, scheduled games are played at their real site, the rest by the published model with the same rating shifts, through the title game. A bracket that can't be right (not 12 different FBS teams, or a first-round game CFBD lists that isn't in it) is ignored and logged; games CFBD hasn't listed yet are fine. Replayed on the real 2024 and 2025 playoffs.
 
 ## 8. Calibration checks (must pass before launch)
 - Spread: TSI-predicted cover probabilities vs. observed cover rate by bin
