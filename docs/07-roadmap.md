@@ -11,7 +11,7 @@ Work one item at a time: build → test → tick → commit, then stop for revie
 - [ ] **Check Saturday Dec 5 after the 11:00 UTC run:** green, the first finished title games' champions in, both playoff pages filled. Then Dec 7 (Week 15), Dec 13 (still Week 15) and Dec 14 (Bowl Season).
 - [x] **Official CFP bracket support (#213), like the FCS one (#157):** built and replayed on the real 2024 and 2025 playoffs.
 - [ ] **Sunday Dec 6, after the selection show: enter the CFP field** in `backend/src/tsi/sim/cfp_brackets.py` (12 slugs by seed and the announcement time; the file shows how) and push before Monday's 11:00 UTC run. Check Monday: `/cfb/playoffs` says "Bracket". Without it the page keeps TSI's projected field, and on Dec 14 its odds stop. Also confirm the quarterfinal pairings (`sim/cfp_format.py`).
-- [ ] **Team pages once a field is set:** "Makes the playoff" reads ">99%" or "<1%", and the note still describes the simulated field (FCS teams already). Wording only.
+- [x] **Team pages once a field is set (#214):** "Playoff: Made it / Missed it" instead of ">99%" / "<1%", no title chance for teams that missed it, and a note about the official bracket. Live for FCS; FBS follows once the CFP field is entered.
 - [x] **Nightly page warm-up in bowl season** visits the Bowl Season boards (workflow change, owner OK'd 2026-11-30, #213).
 - [ ] **Bowl games and later FCS rounds** arrive by themselves once CFBD lists them: check that bowls appear on the Bowl Season page after Dec 6, and that the FCS quarterfinals are filed under week 15.
 
