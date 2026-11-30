@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from tsi.db.queries.adjustments import season_adjustments
 from tsi.db.queries.games import GameRow, team_games
 from tsi.db.queries.runs import latest_rating_run, rating_history
-from tsi.db.queries.sim import stored_outlooks, stored_sims
+from tsi.db.queries.sim import playoff_field_set, stored_outlooks, stored_sims
 from tsi.db.queries.snapshots import current_snapshots
 from tsi.db.queries.team_info import (
     Record,
@@ -119,6 +119,7 @@ def team_profile(
     ctx = run_ctx.for_division(division) if run_ctx else None
     # FBS and FCS teams (#125); D-II and below aren't simulated.
     sim = stored_sims(session, latest.id, team_id).get(team_id) if latest and rated else None
+    field_set = bool(latest and sim) and playoff_field_set(session, latest.id, division)
     upcoming = [g.id for g in games if not g.completed]
     outlooks = stored_outlooks(session, latest.id, upcoming) if latest and upcoming else {}
     # The next game's card, and both teams' records as of now, like the header's (#199).
@@ -153,7 +154,7 @@ def team_profile(
             for g in games
         ],
         resume=resume_summary(ctx, games, team_id, refs) if ctx else None,
-        projection=projection(sim),
+        projection=projection(sim, field_set),
         adjustments=[
             note_of(a)
             for a in season_adjustments(session, season, open_at=now)

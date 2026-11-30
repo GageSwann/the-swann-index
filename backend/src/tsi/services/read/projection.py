@@ -14,9 +14,11 @@ class Projection:
     conference_title_prob: float | None
     playoff_prob: float | None  # None outside the regular season
     champion_prob: float | None  # national title
+    # The official field is in (#214): `playoff_prob` is then 1 (made it) or 0 (missed it).
+    playoff_field_set: bool = False
 
 
-def projection(sim: StoredSim | None) -> Projection | None:
+def projection(sim: StoredSim | None, field_set: bool = False) -> Projection | None:
     if sim is None:
         return None
     return Projection(
@@ -27,4 +29,5 @@ def projection(sim: StoredSim | None) -> Projection | None:
         conference_title_prob=sim.conference_title_prob,
         playoff_prob=sim.playoff_prob,
         champion_prob=sim.champion_prob,
+        playoff_field_set=field_set,
     )

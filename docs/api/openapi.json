@@ -1191,6 +1191,11 @@
             "title": "Expected Wins",
             "type": "number"
           },
+          "playoff_field_set": {
+            "default": false,
+            "title": "Playoff Field Set",
+            "type": "boolean"
+          },
           "playoff_prob": {
             "anyOf": [
               {

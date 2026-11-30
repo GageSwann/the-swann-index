@@ -5,8 +5,9 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from tsi.db.models import SimGameForecast, SimResult
+from tsi.db.models import ModelRun, SimGameForecast, SimResult
 from tsi.db.queries.filters import one_of
+from tsi.divisions import FCS
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,13 @@ def stored_sims(session: Session, run_id: int, team_id: int | None = None) -> di
     if team_id is not None:
         query = query.where(SimResult.team_id == team_id)
     return {row[0]: StoredSim(*row) for row in session.execute(query)}
+
+
+def playoff_field_set(session: Session, run_id: int, division: str) -> bool:
+    """Whether that run's playoff odds came from the official bracket (#157, #213, #214)."""
+    key = "fcs_field" if division == FCS else "cfp_field"
+    stored = ModelRun.params["sim"][key].as_string()
+    return session.scalar(select(stored).where(ModelRun.id == run_id)) == "official"
 
 
 @dataclass(frozen=True)

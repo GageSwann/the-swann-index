@@ -526,6 +526,11 @@ export interface components {
             conference_title_prob: number | null;
             /** Expected Wins */
             expected_wins: number;
+            /**
+             * Playoff Field Set
+             * @default false
+             */
+            playoff_field_set: boolean;
             /** Playoff Prob */
             playoff_prob: number | null;
             /** Title Game Prob */
