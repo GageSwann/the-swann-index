@@ -43,8 +43,12 @@ def simulate_title(conf: Conference, sim: SimulatedGames) -> TitleResults:
     shift = sim.shift[:, teams]
     if conf.title_game is not None:
         g = conf.title_game
-        home_won = sim.home_wins[:, g.column] if g.column is not None else bool(g.home_won)
-        pair = np.broadcast_to(np.array([g.home, g.away]), (shift.shape[0], 2))
+        sims = shift.shape[0]
+        # A finished title game has one winner, the same in every simulation (#212).
+        home_won = (
+            sim.home_wins[:, g.column] if g.column is not None else np.full(sims, bool(g.home_won))
+        )
+        pair = np.broadcast_to(np.array([g.home, g.away]), (sims, 2))
         champion = np.where(home_won, g.home, g.away)
         return TitleResults(teams[pair], teams[champion], added_game=False)
 

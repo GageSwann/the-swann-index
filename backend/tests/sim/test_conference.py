@@ -94,3 +94,16 @@ def test_without_a_title_game_the_standings_leader_is_champion() -> None:
     assert res.champion.tolist() == [11] * 3
     assert res.standings.tolist() == [[11, 10, 12]] * 3
     assert title_odds(res, [10, 11]) == {10: (None, 0.0), 11: (None, 1.0)}
+
+
+@pytest.mark.parametrize(("home_won", "winner", "loser"), [(True, 6, 7), (False, 7, 6)])
+def test_a_finished_title_game_is_won_in_every_simulation(
+    home_won: bool, winner: int, loser: int
+) -> None:
+    """The morning after a title game: no games left to simulate (#212)."""
+    conf = Conference("C", (5, 6, 7), (), np.zeros((3, 3)), title_game=finished(1, 2, home_won))
+
+    res = simulate_title(conf, sim_of([[]] * 3, n_teams=8))
+
+    assert res.champion.tolist() == [winner] * 3
+    assert title_odds(res, conf.teams) == {5: (0, 0), winner: (1, 1), loser: (1, 0)}
