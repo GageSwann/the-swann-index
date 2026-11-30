@@ -413,6 +413,8 @@ export interface components {
         };
         /** Meta */
         Meta: {
+            /** Last Regular Week */
+            last_regular_week: number | null;
             /** Model Version */
             model_version: string;
             /** Predictions Published At */
@@ -452,6 +454,8 @@ export interface components {
             rounds: components["schemas"]["BracketRound"][];
             /** Season */
             season: number;
+            /** Season Type */
+            season_type: string;
             /** Seeds */
             seeds: number;
             /** Sims */

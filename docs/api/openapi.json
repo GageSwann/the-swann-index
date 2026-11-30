@@ -843,6 +843,17 @@
       },
       "Meta": {
         "properties": {
+          "last_regular_week": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Regular Week"
+          },
           "model_version": {
             "title": "Model Version",
             "type": "string"
@@ -888,6 +899,7 @@
           "season",
           "season_type",
           "week",
+          "last_regular_week",
           "ratings_updated_at",
           "predictions_published_at",
           "model_version"
@@ -944,6 +956,10 @@
             "title": "Season",
             "type": "integer"
           },
+          "season_type": {
+            "title": "Season Type",
+            "type": "string"
+          },
           "seeds": {
             "title": "Seeds",
             "type": "integer"
@@ -973,6 +989,7 @@
         },
         "required": [
           "season",
+          "season_type",
           "week",
           "as_of",
           "sims",
