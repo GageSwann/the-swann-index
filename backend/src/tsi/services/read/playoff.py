@@ -60,6 +60,7 @@ class PlayoffTeam:
 @dataclass(frozen=True)
 class Playoff:
     season: int
+    season_type: str  # of `week`: "postseason" once bowl season starts
     week: int
     as_of: datetime
     sims: int | None
@@ -117,6 +118,7 @@ def playoff(
         projected = [rows[r.team_id] for r in picked]
     return Playoff(
         season=run.season,
+        season_type=run.season_type,
         week=run.week,
         as_of=run.run_at,
         sims=params.get("sims"),
