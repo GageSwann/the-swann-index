@@ -11,6 +11,8 @@ Personal college football rating model + prediction engine + public read-only da
 - **2026-11-30:** Week 15 lasts through Army–Navy's weekend, Bowl Season from Monday Dec 14 (`/cfb/schedule/{season}/bowls`); a season-sim crash due Dec 5 fixed (#212). The official CFP bracket is built (#213): **enter the 12 teams in `sim/cfp_brackets.py` on Sunday Dec 6**, before Monday's run. 13.9 and 13.10 on hold.
 - No launch deadline: quality over speed (#27).
 
+- **2026-12-01:** totals run ~2 points high in 2025–26 (FCS drives in the FBS scoring level, a prior that no longer averages 0); seven fixes tested, none adopted; **no model change until after the season** (#215). The runbook covers entering the CFP field.
+
 ## Read before building
 The plan lives in `docs/`. Read the roadmap and the doc for the area you're touching:
 - `docs/07-roadmap.md`: what's now, next and later. **Tick boxes as items are completed.**
@@ -20,7 +22,7 @@ The plan lives in `docs/`. Read the roadmap and the doc for the area you're touc
 - `docs/03-data-sources.md`: CFBD endpoints, caching, call budget, data conventions, quality checks
 - `docs/04-model.md` / `docs/05-sportsbook.md`: model, Book and season-sim math, with backtest results
 - `docs/06-frontend.md`: design system, lighting, page specs
-- `docs/decisions.md`: append an entry when a meaningful decision is made or changed (newest at bottom; #1–#214 so far). Never rewrite old entries.
+- `docs/decisions.md`: append an entry when a meaningful decision is made or changed (newest at bottom; #1–#215 so far). Never rewrite old entries.
 
 ## How we work
 - **Step by step.** One roadmap item at a time: build → test → tick → commit → push. Stop for review between items; don't build ahead. When the owner says "finish phase X", do the whole phase, then stop and discuss.
