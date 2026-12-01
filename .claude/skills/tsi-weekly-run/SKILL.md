@@ -138,7 +138,30 @@ second-round pairings**, so the bracket is entered by hand (#157):
 2. Run the tests, commit and push before the next 11:00 UTC run (backend only: no site build).
 3. The next run checks the first round against CFBD's games (a mismatch is logged and
    leaves FCS odds empty), plays the bracket, and may swap the FCS game of the week for a
-   playoff game. Check `/playoff/fcs` afterwards.
+   playoff game. Check `/cfb/playoffs/fcs` on the site afterwards (API:
+   `/cfb/playoff?division=fcs`, `official: true`).
+
+### Selection Sunday (each December): enter the CFP field
+
+The committee announces the 12-team field on a Sunday (2026: Dec 6), after that morning's
+nightly run. CFBD lists the games but no seeds, so the field is entered by hand (#213):
+
+1. Get the 12 seeds from the official announcement and have the owner confirm them. Check
+   the format in `backend/src/tsi/sim/cfp_format.py` too (it changes most years),
+   especially the quarterfinal pairings (2026, no re-seeding: 1 meets the 8/9 winner,
+   2 the 7/10, 3 the 6/11, 4 the 5/12).
+2. Add the season to `CFP_BRACKETS` in `backend/src/tsi/sim/cfp_brackets.py`: the 12 team
+   slugs by seed and the announcement time in UTC (import `UTC` from `datetime`). A run
+   before that time ignores the field.
+3. Run the tests, commit and push before the next 11:00 UTC run (backend only: no site
+   build). Check that CI passed and Render deployed.
+4. After that run, check that `/cfb/playoffs` says "Bracket" with the 12 seeds, and that
+   `/cfb/playoff?division=fbs` has `official: true`. A bracket with an unknown or repeated
+   team, or one that contradicts a first-round game CFBD lists, is logged and ignored, and
+   the projected field stays. Games CFBD hasn't listed yet are fine.
+
+If it is missed, the page keeps TSI's projected field until the postseason starts (2026:
+Dec 14), when its odds stop. Entering it later works from the next run.
 
 ## 4. Deploys and rollbacks
 
@@ -240,7 +263,8 @@ it with the owner's OK.
 | **Neon suspended** (seen 2026-11-09): connections fail with `ERROR: Your account or project has exceeded the quota`; the API's `/health` answers 200 but every data endpoint 500; the site still loads (cached pages) | over the monthly transfer quota (#140) | the site keeps serving its cached pages **until something expires them**: pause the nightly job (`gh workflow disable daily-refresh.yml`) or its refresh step (runs even when `tsi run` fails) expires every page and they rebuild against a failing API. While suspended: CI's web job fails (it builds against the live API), so Render deploys nothing; a web push starts a Vercel build that fails and keeps the old site (harmless). Work on a local copy. Reset day: roadmap "Now" |
 | Rankings arrows missing | no run from the previous week's Sunday yet (the season's first week) | expected: arrows compare with the Sunday before the latest one, all week (#156) |
 | A pushed change doesn't show on the site | it changes **stored** results (sim, games of the week, forecasts) | those appear only after the next nightly run writes them; a rebuild alone can't show them. Wait for 11:00 UTC, or run the job by hand with the owner's OK (doc 10 §5) |
-| `/playoff/fcs` empty or not the real bracket in late November | the field was announced but this season's bracket isn't entered, or it doesn't match CFBD's first round | enter it (§3 "Selection Sunday"); the run's log names a mismatch |
+| `/cfb/playoffs/fcs` empty or not the real bracket in late November | the field was announced but this season's bracket isn't entered, or it doesn't match CFBD's first round | enter it (§3 "Selection Sunday (each November)"); the run's log names a mismatch |
+| `/cfb/playoffs` still shows a projected field after the CFP selection show (or no odds in bowl season) | this season's field isn't entered, was pushed after the run, has a wrong announcement time, or was rejected | enter or fix it (§3 "Selection Sunday (each December)"); the run's log names the reason if it was rejected |
 
 **CFBD call budget:** the free tier is ~1,000 calls a month; the client refuses past 980
 (`CFBD_MONTHLY_CALL_BUDGET`). The nightly job uses ~4 a day. Calls are logged in the
