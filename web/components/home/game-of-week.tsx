@@ -92,13 +92,18 @@ export function GameOfWeekCard({
           className="absolute inset-0 rounded-md"
         />
         {/* The big numbers are TSI's prediction until the game is played (owner): say so. */}
-        {/* The kickoff, and where it's played on its own full-width line under it (owner,
-            #209), so a long stadium name never shares a row with the badge. */}
+        {/* The badge always sits on the card's top line (owner, #216): beside the game's
+            name (#211: a bowl, playoff round, title game or rivalry) when it has one, else
+            beside the kickoff. Where it's played stays on its own full-width line (#209),
+            so a long stadium name never shares a row with the badge. */}
         <div className="space-y-0.5">
-          {/* The game's name (owner, #211): a bowl, playoff round, title game or rivalry. */}
-          {pick.title && <p className="text-sm font-semibold text-foreground">{pick.title}</p>}
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-sm text-muted-foreground">{when}</p>
+          {/* Baseline: a long name that wraps on a phone keeps the badge on its first line. */}
+          <div className="flex items-baseline justify-between gap-3">
+            {pick.title ? (
+              <p className="min-w-0 text-sm font-semibold text-foreground">{pick.title}</p>
+            ) : (
+              <p className="min-w-0 text-sm text-muted-foreground">{when}</p>
+            )}
             <span
               className={cn(
                 "shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium",
@@ -108,6 +113,7 @@ export function GameOfWeekCard({
               {final ? "Final" : p ? "Predicted Score" : "Upcoming"}
             </span>
           </div>
+          {pick.title && <p className="text-sm text-muted-foreground">{when}</p>}
           {pick.venue && <p className="text-xs text-muted-foreground">{venueLine(pick.venue)}</p>}
         </div>
 
