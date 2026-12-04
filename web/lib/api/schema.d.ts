@@ -171,6 +171,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cfb/teams/{slug}/games": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Team Games
+         * @description A team's season as schedule cards (#217): every game with TSI's prediction, the market
+         *     and the result; unplayed games TSI hasn't published yet carry the season sim's forecast.
+         */
+        get: operations["get_team_games"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cfb/weeks/{season}/{week}/games": {
         parameters: {
             query?: never;
@@ -316,6 +337,20 @@ export interface components {
             /** History */
             history: components["schemas"]["SnapshotPoint"][];
             markets: components["schemas"]["FairMarkets"] | null;
+        };
+        /**
+         * GameForecast
+         * @description The season sim's forecast for a game TSI hasn't published yet, home view (#144).
+         */
+        GameForecast: {
+            /** Adjusted */
+            adjusted: boolean;
+            /** Home Win Prob */
+            home_win_prob: number;
+            /** Proj Away */
+            proj_away: number;
+            /** Proj Home */
+            proj_home: number;
         };
         /**
          * GameLines
@@ -811,6 +846,13 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** TeamGame */
+        TeamGame: {
+            forecast: components["schemas"]["GameForecast"] | null;
+            game: components["schemas"]["GameSummary"];
+            /** Title */
+            title: string | null;
+        };
         /** TeamProfile */
         TeamProfile: {
             /** Adjustments */
@@ -881,6 +923,21 @@ export interface components {
             school: string;
             /** Slug */
             slug: string;
+        };
+        /** TeamSeasonGames */
+        TeamSeasonGames: {
+            conf_record: components["schemas"]["Record"] | null;
+            /** Games */
+            games: components["schemas"]["TeamGame"][];
+            /** Losses */
+            losses: number;
+            /** Season */
+            season: number;
+            team: components["schemas"]["TeamRef"];
+            /** Ties */
+            ties: number;
+            /** Wins */
+            wins: number;
         };
         /** TopRankings */
         TopRankings: {
@@ -1176,6 +1233,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TeamProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_team_games: {
+        parameters: {
+            query?: {
+                season?: number | null;
+            };
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TeamSeasonGames"];
                 };
             };
             /** @description Validation Error */

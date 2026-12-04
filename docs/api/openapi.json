@@ -438,6 +438,35 @@
         "title": "GameCenter",
         "type": "object"
       },
+      "GameForecast": {
+        "description": "The season sim's forecast for a game TSI hasn't published yet, home view (#144).",
+        "properties": {
+          "adjusted": {
+            "title": "Adjusted",
+            "type": "boolean"
+          },
+          "home_win_prob": {
+            "title": "Home Win Prob",
+            "type": "number"
+          },
+          "proj_away": {
+            "title": "Proj Away",
+            "type": "number"
+          },
+          "proj_home": {
+            "title": "Proj Home",
+            "type": "number"
+          }
+        },
+        "required": [
+          "proj_home",
+          "proj_away",
+          "home_win_prob",
+          "adjusted"
+        ],
+        "title": "GameForecast",
+        "type": "object"
+      },
       "GameLines": {
         "description": "TSI's spread and total as the card shows them, with TSI's fair odds for both sides at\nthat line (#188): the same pricing as the game center.",
         "properties": {
@@ -2054,6 +2083,41 @@
         "title": "SnapshotView",
         "type": "object"
       },
+      "TeamGame": {
+        "properties": {
+          "forecast": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GameForecast"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "game": {
+            "$ref": "#/components/schemas/GameSummary"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "required": [
+          "game",
+          "title",
+          "forecast"
+        ],
+        "title": "TeamGame",
+        "type": "object"
+      },
       "TeamProfile": {
         "properties": {
           "adjustments": {
@@ -2373,6 +2437,57 @@
           "division"
         ],
         "title": "TeamRef",
+        "type": "object"
+      },
+      "TeamSeasonGames": {
+        "properties": {
+          "conf_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "games": {
+            "items": {
+              "$ref": "#/components/schemas/TeamGame"
+            },
+            "title": "Games",
+            "type": "array"
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "season": {
+            "title": "Season",
+            "type": "integer"
+          },
+          "team": {
+            "$ref": "#/components/schemas/TeamRef"
+          },
+          "ties": {
+            "title": "Ties",
+            "type": "integer"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "team",
+          "season",
+          "wins",
+          "losses",
+          "ties",
+          "conf_record",
+          "games"
+        ],
+        "title": "TeamSeasonGames",
         "type": "object"
       },
       "TopRankings": {
@@ -3014,6 +3129,65 @@
           }
         },
         "summary": "Get Team",
+        "tags": [
+          "teams"
+        ]
+      }
+    },
+    "/cfb/teams/{slug}/games": {
+      "get": {
+        "description": "A team's season as schedule cards (#217): every game with TSI's prediction, the market\nand the result; unplayed games TSI hasn't published yet carry the season sim's forecast.",
+        "operationId": "get_team_games",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "slug",
+            "required": true,
+            "schema": {
+              "title": "Slug",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "season",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Season"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamSeasonGames"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Team Games",
         "tags": [
           "teams"
         ]

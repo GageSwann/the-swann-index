@@ -9,6 +9,7 @@ V1_PATHS = {
     "/rankings/top",
     "/teams",
     "/teams/{slug}",
+    "/teams/{slug}/games",
     "/weeks/{season}/{week}/games",
     "/games/{game_id}",
     "/games-of-week",

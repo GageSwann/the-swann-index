@@ -145,6 +145,35 @@ def test_team_resume_breakdown(api: TestClient) -> None:
     assert res["benchmark_expected_wins"] == pytest.approx(p)  # one counted game
 
 
+def test_team_games(api: TestClient) -> None:
+    """A team's season as schedule cards (#217): the week board's game shape, plus the
+    game's name and the sim's forecast for games TSI hasn't published."""
+    alpha = ok(api, "/cfb/teams/alpha/games")
+    profile = ok(api, "/cfb/teams/alpha")
+    assert (alpha["wins"], alpha["losses"], alpha["conf_record"]) == (
+        profile["wins"],
+        profile["losses"],
+        profile["conf_record"],
+    )
+    first, live = alpha["games"]
+    assert first["game"]["result"]["final"] and first["forecast"] is None
+    # In progress: the locked pre-kickoff snapshot, as on the board and the team page.
+    assert live["game"]["prediction"]["spread"] == -4.0 and live["forecast"] is None
+    board = ok(api, "/cfb/weeks/2026/2/games")["games"]
+    assert live["game"] == next(g for g in board if g["id"] == live["game"]["id"])
+    assert ok(api, "/cfb/teams/delta/games")["games"][-1]["title"] == "Test Bowl"
+    # Not published yet: last night's sim forecast, home view (Echo hosts Foxtrot, #144).
+    (echo,) = ok(api, "/cfb/teams/echo/games")["games"]
+    assert echo["game"]["prediction"] is None
+    assert echo["forecast"] == {
+        "proj_home": 30.0,
+        "proj_away": 20.0,
+        "home_win_prob": 0.75,
+        "adjusted": False,
+    }
+    assert api.get("/cfb/teams/nope/games").status_code == 404
+
+
 def test_week_board(api: TestClient) -> None:
     board = ok(api, "/cfb/weeks/2026/2/games")
     games = {g["id"]: g for g in board["games"]}
