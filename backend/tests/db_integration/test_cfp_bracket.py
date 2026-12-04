@@ -7,11 +7,9 @@ import pytest
 
 from tsi.db.models import Game, ModelRun, SimResult, Team, TeamRating, TeamSeason
 from tsi.db.queries.playoff_games import cfp_schedule
-from tsi.db.queries.sim import playoff_field_set
 from tsi.services.cfp_bracket_projection import official_cfp_odds
 from tsi.services.read import playoff_bracket
 from tsi.services.read.playoff import playoff
-from tsi.services.read.teams import team_profile
 from tsi.services.sim_store import _playoff_columns
 from tsi.sim.cfp_brackets import OfficialCfpBracket
 from tsi.sim.cfp_format import FORMAT_2026
@@ -105,11 +103,6 @@ def test_the_api_shows_the_official_bracket(seeded, monkeypatch, entered) -> Non
         )
     with seeded() as s:
         shown = playoff(s, 2026, "fbs", now=now)
-        assert playoff_field_set(s, run.id, "fbs") is entered  # for team pages (#214)
-        assert not playoff_field_set(s, run.id, "fcs")
-        made, missed = (team_profile(s, t, 2026, now).projection for t in ("t1", "t13"))
-    assert made.playoff_field_set is missed.playoff_field_set is entered
-    assert (made.playoff_prob, missed.playoff_prob) == (1, 0)
 
     assert shown.official is entered and shown.season_type == "postseason"
     assert len(shown.teams) == 12  # only the field

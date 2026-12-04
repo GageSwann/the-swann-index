@@ -1192,85 +1192,6 @@
         "title": "PlayoffTeam",
         "type": "object"
       },
-      "Projection": {
-        "properties": {
-          "champion_prob": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Champion Prob"
-          },
-          "conference_title_prob": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Conference Title Prob"
-          },
-          "expected_wins": {
-            "title": "Expected Wins",
-            "type": "number"
-          },
-          "playoff_field_set": {
-            "default": false,
-            "title": "Playoff Field Set",
-            "type": "boolean"
-          },
-          "playoff_prob": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Playoff Prob"
-          },
-          "title_game_prob": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title Game Prob"
-          },
-          "win_dist": {
-            "items": {
-              "type": "number"
-            },
-            "title": "Win Dist",
-            "type": "array"
-          },
-          "win_out_prob": {
-            "title": "Win Out Prob",
-            "type": "number"
-          }
-        },
-        "required": [
-          "expected_wins",
-          "win_dist",
-          "win_out_prob",
-          "title_game_prob",
-          "conference_title_prob",
-          "playoff_prob",
-          "champion_prob"
-        ],
-        "title": "Projection",
-        "type": "object"
-      },
       "RankedTeam": {
         "properties": {
           "conference_title_prob": {
@@ -1646,53 +1567,6 @@
         "title": "Record",
         "type": "object"
       },
-      "ResumeSummary": {
-        "properties": {
-          "benchmark_expected_wins": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Benchmark Expected Wins"
-          },
-          "benchmark_rank": {
-            "title": "Benchmark Rank",
-            "type": "integer"
-          },
-          "benchmark_rating": {
-            "title": "Benchmark Rating",
-            "type": "number"
-          },
-          "games": {
-            "title": "Games",
-            "type": "integer"
-          },
-          "sor": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Sor"
-          }
-        },
-        "required": [
-          "benchmark_rating",
-          "benchmark_rank",
-          "games",
-          "sor",
-          "benchmark_expected_wins"
-        ],
-        "title": "ResumeSummary",
-        "type": "object"
-      },
       "ScheduleForecast": {
         "description": "Last night's season-simulation forecast, from this team's view (#144): shown for\ngames TSI hasn't published a prediction for yet (beyond the 8-day window).",
         "properties": {
@@ -1733,17 +1607,6 @@
             "title": "Adjusted",
             "type": "boolean"
           },
-          "benchmark_win_prob": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Benchmark Win Prob"
-          },
           "forecast": {
             "anyOf": [
               {
@@ -1757,10 +1620,6 @@
           "game_id": {
             "title": "Game Id",
             "type": "integer"
-          },
-          "in_resume": {
-            "title": "In Resume",
-            "type": "boolean"
           },
           "kickoff": {
             "anyOf": [
@@ -1792,28 +1651,6 @@
               }
             ],
             "title": "Opponent Points"
-          },
-          "opponent_rank": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Opponent Rank"
-          },
-          "opponent_rating": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Opponent Rating"
           },
           "outcome": {
             "anyOf": [
@@ -1924,11 +1761,7 @@
           "projected_opponent",
           "win_prob",
           "spread",
-          "adjusted",
-          "opponent_rating",
-          "opponent_rank",
-          "benchmark_win_prob",
-          "in_resume"
+          "adjusted"
         ],
         "title": "ScheduleGame",
         "type": "object"
@@ -2158,30 +1991,10 @@
               }
             ]
           },
-          "projection": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Projection"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "ratings": {
             "anyOf": [
               {
                 "$ref": "#/components/schemas/TeamRatings"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "resume": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ResumeSummary"
               },
               {
                 "type": "null"
@@ -2220,8 +2033,6 @@
           "ratings",
           "history",
           "schedule",
-          "resume",
-          "projection",
           "adjustments"
         ],
         "title": "TeamProfile",
@@ -3077,7 +2888,7 @@
     },
     "/cfb/teams/{slug}": {
       "get": {
-        "description": "Team profile: ratings and ranks, rating history, schedule with results and TSI odds.",
+        "description": "Team profile: ratings and ranks, rating history, schedule with results and TSI odds,\nand the next game's card.",
         "operationId": "get_team",
         "parameters": [
           {

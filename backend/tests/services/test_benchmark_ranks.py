@@ -1,4 +1,4 @@
-from tsi.services.read.resume_view import benchmark_ranks
+from tsi.services.read.rankings import benchmark_ranks
 
 
 def test_runs_name_the_benchmark_ranks_they_used() -> None:

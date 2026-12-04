@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from sqlalchemy.orm import Session
 
@@ -19,7 +19,7 @@ from tsi.db.queries.team_info import (
     team_refs,
 )
 from tsi.divisions import FCS, RATED_DIVISION
-from tsi.services.read.resume_view import benchmark_ranks
+from tsi.model.resume import BENCHMARK_RANK, LEGACY_FCS_BENCHMARK_RANK
 
 RankingType = Literal["power", "resume"]
 Division = Literal["fbs", "fcs", "all"]  # "all": FBS and FCS on one scale (Power only)
@@ -187,4 +187,13 @@ def _ranked(
         predictive_rank=p.rank_power if p else None,
         projected_wins=sim.expected_wins if sim else None,
         conference_title_prob=sim.conference_title_prob if sim else None,
+    )
+
+
+def benchmark_ranks(params: dict[str, Any]) -> tuple[int, int]:
+    """(FBS, FCS) Résumé benchmark ranks a run used; saved with each run from 2026-11-06
+    (#133). Older runs: #12 FBS, #10 FCS."""
+    return (
+        int(params.get("resume_benchmark_rank", BENCHMARK_RANK)),
+        int(params.get("fcs_resume_benchmark_rank", LEGACY_FCS_BENCHMARK_RANK)),
     )

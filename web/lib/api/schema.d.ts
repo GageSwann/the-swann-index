@@ -160,7 +160,8 @@ export interface paths {
         };
         /**
          * Get Team
-         * @description Team profile: ratings and ranks, rating history, schedule with results and TSI odds.
+         * @description Team profile: ratings and ranks, rating history, schedule with results and TSI odds,
+         *     and the next game's card.
          */
         get: operations["get_team"];
         put?: never;
@@ -553,28 +554,6 @@ export interface components {
             /** Wins */
             wins: number;
         };
-        /** Projection */
-        Projection: {
-            /** Champion Prob */
-            champion_prob: number | null;
-            /** Conference Title Prob */
-            conference_title_prob: number | null;
-            /** Expected Wins */
-            expected_wins: number;
-            /**
-             * Playoff Field Set
-             * @default false
-             */
-            playoff_field_set: boolean;
-            /** Playoff Prob */
-            playoff_prob: number | null;
-            /** Title Game Prob */
-            title_game_prob: number | null;
-            /** Win Dist */
-            win_dist: number[];
-            /** Win Out Prob */
-            win_out_prob: number;
-        };
         /** RankedTeam */
         RankedTeam: {
             /** Conference Title Prob */
@@ -703,19 +682,6 @@ export interface components {
              */
             wins: number;
         };
-        /** ResumeSummary */
-        ResumeSummary: {
-            /** Benchmark Expected Wins */
-            benchmark_expected_wins: number | null;
-            /** Benchmark Rank */
-            benchmark_rank: number;
-            /** Benchmark Rating */
-            benchmark_rating: number;
-            /** Games */
-            games: number;
-            /** Sor */
-            sor: number | null;
-        };
         /**
          * ScheduleForecast
          * @description Last night's season-simulation forecast, from this team's view (#144): shown for
@@ -737,13 +703,9 @@ export interface components {
         ScheduleGame: {
             /** Adjusted */
             adjusted: boolean;
-            /** Benchmark Win Prob */
-            benchmark_win_prob: number | null;
             forecast?: components["schemas"]["ScheduleForecast"] | null;
             /** Game Id */
             game_id: number;
-            /** In Resume */
-            in_resume: boolean;
             /** Kickoff */
             kickoff: string | null;
             /**
@@ -754,10 +716,6 @@ export interface components {
             opponent: components["schemas"]["TeamRef"];
             /** Opponent Points */
             opponent_points: number | null;
-            /** Opponent Rank */
-            opponent_rank: number | null;
-            /** Opponent Rating */
-            opponent_rating: number | null;
             /** Outcome */
             outcome: string | null;
             /** Projected Opponent */
@@ -863,9 +821,7 @@ export interface components {
             /** Losses */
             losses: number;
             next_game?: components["schemas"]["GameCard"] | null;
-            projection: components["schemas"]["Projection"] | null;
             ratings: components["schemas"]["TeamRatings"] | null;
-            resume: components["schemas"]["ResumeSummary"] | null;
             /** Schedule */
             schedule: components["schemas"]["ScheduleGame"][];
             /** Season */

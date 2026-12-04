@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from tsi.db.queries.adjustments import season_adjustments
 from tsi.db.queries.games import GameRow, team_games
 from tsi.db.queries.runs import latest_rating_run, rating_history
-from tsi.db.queries.sim import playoff_field_set, stored_outlooks, stored_sims
+from tsi.db.queries.sim import stored_outlooks
 from tsi.db.queries.snapshots import current_snapshots
 from tsi.db.queries.team_info import (
     Record,
@@ -24,13 +24,6 @@ from tsi.divisions import LISTED_DIVISIONS, RATED_DIVISION, rated_individually
 from tsi.services.read.common import AdjustmentNote, note_of, result_of
 from tsi.services.read.game_card import GameCard, game_card, team_records
 from tsi.services.read.games import game_summaries
-from tsi.services.read.projection import Projection, projection
-from tsi.services.read.resume_cache import ResumeCache
-from tsi.services.read.resume_view import (
-    ResumeSummary,
-    resume_context,
-    resume_summary,
-)
 from tsi.services.read.schedule_view import ScheduleGame, schedule_game
 
 
@@ -69,8 +62,6 @@ class TeamProfile:
     ratings: TeamRatings | None
     history: list[RatingPoint]
     schedule: list[ScheduleGame]
-    resume: ResumeSummary | None  # None for unrated teams or before ratings exist
-    projection: Projection | None  # season sim of the shown run (#98); FBS teams only
     adjustments: list[AdjustmentNote]  # manual adjustments in effect now (decision #104)
     # Conference record (title games excluded, #190); None for independents (#199).
     conf_record: Record | None = None
@@ -91,7 +82,6 @@ def team_profile(
     slug: str,
     season: int,
     now: datetime,
-    contexts: ResumeCache | None = None,  # the API's shared one (#148); None: build it here
 ) -> TeamProfile | None:
     team_id = team_id_by_slug(session, slug)
     if team_id is None:
@@ -112,14 +102,6 @@ def team_profile(
     snaps = current_snapshots(session, [g.id for g in games], now)
     division = refs[team_id].division or ""
     rated = rated_individually(division, season)  # FBS, and FCS from 2022 (#109)
-    # Résumé breakdown vs. the team's own division benchmark (#12 FBS, #24 FCS; #114, #133).
-    run_ctx = None
-    if latest and rated:
-        run_ctx = contexts.get(session, latest) if contexts else resume_context(session, latest)
-    ctx = run_ctx.for_division(division) if run_ctx else None
-    # FBS and FCS teams (#125); D-II and below aren't simulated.
-    sim = stored_sims(session, latest.id, team_id).get(team_id) if latest and rated else None
-    field_set = bool(latest and sim) and playoff_field_set(session, latest.id, division)
     upcoming = [g.id for g in games if not g.completed]
     outlooks = stored_outlooks(session, latest.id, upcoming) if latest and upcoming else {}
     # The next game's card, and both teams' records as of now, like the header's (#199).
@@ -150,11 +132,9 @@ def team_profile(
             if h.rating is not None  # runs without a season rating (the first days) are skipped
         ],
         schedule=[
-            schedule_game(g, team_id, refs, snaps.get(g.id, []), now, ctx, outlooks.get(g.id))
+            schedule_game(g, team_id, refs, snaps.get(g.id, []), now, outlooks.get(g.id))
             for g in games
         ],
-        resume=resume_summary(ctx, games, team_id, refs) if ctx else None,
-        projection=projection(sim, field_set),
         adjustments=[
             note_of(a)
             for a in season_adjustments(session, season, open_at=now)

@@ -24,7 +24,6 @@ from tsi.api.routers import (
 )
 from tsi.config import Settings, get_settings
 from tsi.db.engine import make_engine, make_session_factory
-from tsi.services.read.resume_cache import ResumeCache
 
 TITLE = "The Swann Index API"
 # Requests handled at once (sync endpoints run in a thread each). Kept below the engine's
@@ -70,7 +69,6 @@ def build_app(cors_origins: list[str], settings: Settings | None = None) -> Fast
         lifespan=lifespan,
         generate_unique_id_function=operation_id,
     )
-    app.state.resume_cache = ResumeCache()  # per app: the latest run's Résumé context (#148)
     app.include_router(health.router)
     # College football's endpoints live under /cfb, so other sports can sit beside it
     # (#183; the old unprefixed paths were dropped once the site had switched, #185).
