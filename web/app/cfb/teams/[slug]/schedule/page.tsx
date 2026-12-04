@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import { Suspense } from "react"
 
-import { PageHeading } from "@/components/layout/page-heading"
+import { PageLoading } from "@/components/layout/page-loading"
 import { TeamSchedulePage } from "@/components/team/team-schedule-page"
 import { getRankings, getTeamGames } from "@/lib/api/queries"
 import { pageMeta } from "@/lib/metadata"
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function TeamScheduleRoute(props: Props) {
   return (
-    <Suspense fallback={<PageHeading title="Schedule">Loading the schedule.</PageHeading>}>
+    <Suspense fallback={<PageLoading title="Schedule">Loading the schedule.</PageLoading>}>
       <Schedule {...props} />
     </Suspense>
   )

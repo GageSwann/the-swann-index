@@ -88,10 +88,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </a>
           <ThemeColor />
           <SiteHeader />
-          {/* At least a screen tall: content that streams in (Suspense) can't push a visible
-              footer around, which Lighthouse counts as layout shift (decision #87). */}
+          {/* The footer sits right under a page's content (#219); while a page streams in, its
+              loading state is a screen tall (`PageLoading`, decision #87). */}
           <div className="flex flex-1 flex-col bg-background">
-            <main id="main" className="tsi-safe-x mx-auto min-h-svh w-full max-w-7xl flex-1 py-8">
+            <main id="main" className="tsi-safe-x mx-auto w-full max-w-7xl flex-1 py-8">
               {children}
             </main>
             <SiteFooter />

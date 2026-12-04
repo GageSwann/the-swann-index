@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
-import { PageHeading } from "@/components/layout/page-heading"
+import { PageLoading } from "@/components/layout/page-loading"
 import { PageTeamLight } from "@/components/team/page-team-light"
 import { TeamHeader } from "@/components/team/team-header"
 import { TeamOverview } from "@/components/team/team-overview"
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function TeamPage(props: Props) {
   return (
-    <Suspense fallback={<PageHeading title="Team">Loading the team.</PageHeading>}>
+    <Suspense fallback={<PageLoading title="Team">Loading the team.</PageLoading>}>
       <TeamView {...props} />
     </Suspense>
   )

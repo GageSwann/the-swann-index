@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { Suspense } from "react"
 
 import { WeekPage } from "@/components/board/week-page"
-import { PageHeading } from "@/components/layout/page-heading"
+import { PageLoading } from "@/components/layout/page-loading"
 import { getMeta } from "@/lib/api/queries"
 import type { DivisionView } from "@/lib/divisions"
 import { pageMeta } from "@/lib/metadata"
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function DivisionWeekPage(props: Props) {
   return (
-    <Suspense fallback={<PageHeading title="Schedule">Loading the week&apos;s games.</PageHeading>}>
+    <Suspense fallback={<PageLoading title="Schedule">Loading the week&apos;s games.</PageLoading>}>
       <Board {...props} />
     </Suspense>
   )

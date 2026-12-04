@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
-import { PageHeading } from "@/components/layout/page-heading"
+import { PageLoading } from "@/components/layout/page-loading"
 import { RankingsPage } from "@/components/rankings/rankings-page"
 import { pageMeta } from "@/lib/metadata"
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = pageMeta({
 
 export default function DivisionPowerRankingsPage(props: Props) {
   return (
-    <Suspense fallback={<PageHeading title="Rankings">Loading the rankings.</PageHeading>}>
+    <Suspense fallback={<PageLoading title="Rankings">Loading the rankings.</PageLoading>}>
       <View {...props} />
     </Suspense>
   )

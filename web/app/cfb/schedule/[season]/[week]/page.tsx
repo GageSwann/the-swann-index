@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Suspense } from "react"
 
 import { WeekPage } from "@/components/board/week-page"
-import { PageHeading } from "@/components/layout/page-heading"
+import { PageLoading } from "@/components/layout/page-loading"
 import { getMeta } from "@/lib/api/queries"
 import { pageMeta } from "@/lib/metadata"
 import { currentScheduleWeek, parseScheduleWeek, scheduleWeekName } from "@/lib/schedule-week"
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function WeekRoute(props: Props) {
   return (
-    <Suspense fallback={<PageHeading title="Schedule">Loading the week&apos;s games.</PageHeading>}>
+    <Suspense fallback={<PageLoading title="Schedule">Loading the week&apos;s games.</PageLoading>}>
       <Board {...props} />
     </Suspense>
   )

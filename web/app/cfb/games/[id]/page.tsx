@@ -10,7 +10,7 @@ import { OddsBoard } from "@/components/game/odds-board"
 import { PredictionHistory } from "@/components/game/prediction-history"
 import { RatingTrendChart } from "@/components/charts/lazy"
 import { TaleOfTape } from "@/components/game/tale-of-tape"
-import { PageHeading } from "@/components/layout/page-heading"
+import { PageLoading } from "@/components/layout/page-loading"
 import { getGame, getMeta, getTeam, getWeekGames } from "@/lib/api/queries"
 import { pageMeta } from "@/lib/metadata"
 import { chance, points } from "@/lib/format/numbers"
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function GamePage(props: Props) {
   return (
-    <Suspense fallback={<PageHeading title="Game center">Loading the game.</PageHeading>}>
+    <Suspense fallback={<PageLoading title="Game center">Loading the game.</PageLoading>}>
       <GameCenterView {...props} />
     </Suspense>
   )
