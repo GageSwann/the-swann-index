@@ -14,6 +14,7 @@ import type {
   SeasonType,
   TeamProfile,
   TeamRef,
+  TeamSeasonGames,
   TopRankings,
   WeekBoard,
 } from "./types"
@@ -64,6 +65,17 @@ export async function getTeam(slug: string, season?: number): Promise<TeamProfil
     params: { path: { slug }, query: { season } },
   })
   return orNull(`/cfb/teams/${slug}`, result)
+}
+
+/** A team's season as schedule cards (#217): its schedule page. Same tag as its team page. */
+export async function getTeamGames(slug: string, season?: number): Promise<TeamSeasonGames | null> {
+  "use cache"
+  cacheLife("tsi")
+  cacheTag(tags.ALL, tags.team(slug))
+  const result = await apiClient().GET("/cfb/teams/{slug}/games", {
+    params: { path: { slug }, query: { season } },
+  })
+  return orNull(`/cfb/teams/${slug}/games`, result)
 }
 
 export async function getWeekGames(

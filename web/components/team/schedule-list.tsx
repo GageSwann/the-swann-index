@@ -16,15 +16,17 @@ import { TeamLogo } from "./team-logo"
  * home, "at" away, "N" on a neutral field, #207), then the result once final (W in the up
  * color, L in the down color) or TSI's win chance before it.
  * The next game is highlighted; every row opens the game center. The list stretches to the
- * Next Game card's height (rows share the extra space). "Full Schedule" jumps to this team's
- * full schedule table further down the page.
+ * Next Game card's height (rows share the extra space). "Full Schedule" opens the team's own
+ * schedule page (owner, #217).
  */
 export function ScheduleList({
+  slug,
   schedule,
   odds,
   nextId,
   ranks,
 }: {
+  slug: string
   schedule: ScheduleGame[]
   ranks: Map<number, number> // opponent id -> current Résumé rank in the team's division (#202)
   odds: Map<number, GameOdds>
@@ -37,8 +39,7 @@ export function ScheduleList({
           Schedule
         </h2>
         <Link
-          href="#schedule-heading"
-          aria-label="Full schedule, further down this page"
+          href={cfb.teamSchedule(slug)}
           className="text-sm text-muted-foreground underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
         >
           Full Schedule

@@ -7,6 +7,14 @@ import { SportTag } from "@/components/ui/sport-tag"
 
 import { TeamLogo } from "./team-logo"
 
+/** What the header shows: the team page passes its profile, the team's schedule page (#217)
+ * its games response, which has no ratings or adjustments (so neither note shows). */
+export type TeamHeaderData = Pick<
+  TeamProfile,
+  "team" | "season" | "wins" | "losses" | "ties" | "conf_record"
+> &
+  Partial<Pick<TeamProfile, "ratings" | "adjustments">>
+
 /**
  * Team identity and its headline numbers. A solid band in the team's (contrast-checked)
  * color tops the panel (#137, flat since #168). The name is the school and mascot ("Utah
@@ -15,7 +23,7 @@ import { TeamLogo } from "./team-logo"
  * ranks and ratings moved out of the header (owner, #199): the rankings panels and Profile
  * below show them.
  */
-export function TeamHeader({ profile }: { profile: TeamProfile }) {
+export function TeamHeader({ profile }: { profile: TeamHeaderData }) {
   const { team, ratings: r } = profile
   return (
     <section
@@ -65,12 +73,12 @@ export function TeamHeader({ profile }: { profile: TeamProfile }) {
             )}
           </div>
         </div>
-        {!r && (
+        {r === null && (
           <p className="text-sm text-muted-foreground">
             TSI rates FBS teams, and FCS teams from 2022 on, so this team has no rating.
           </p>
         )}
-        {profile.adjustments.length > 0 && (
+        {!!profile.adjustments?.length && (
           <AdjustedCallout>
             {profile.adjustments.map(describeAdjustment).join("; ")}, points per game. TSI&apos;s
             predictions for its upcoming games include this; its ratings and ranks don&apos;t.

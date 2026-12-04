@@ -111,9 +111,9 @@ export const columns = col.columns([
       if (v === undefined) return "—"
       return (
         <Link
-          href={cfb.team(row.original.team.slug, "resume")}
+          href={cfb.team(row.original.team.slug)}
           className="underline-offset-4 hover:underline"
-          title="See how this résumé was built"
+          title="Open the team page"
         >
           {chance(v, 1)}
         </Link>
@@ -130,9 +130,9 @@ export const columns = col.columns([
       if (v === undefined) return "—"
       return (
         <Link
-          href={cfb.team(row.original.team.slug, "projection")}
+          href={cfb.team(row.original.team.slug)}
           className="underline-offset-4 hover:underline"
-          title="See the projected record"
+          title="Open the team page"
         >
           {v.toFixed(1)}
         </Link>

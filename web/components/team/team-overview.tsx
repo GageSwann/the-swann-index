@@ -51,6 +51,7 @@ export function TeamOverview({
       </div>
       <div className="min-w-0 lg:col-start-1 lg:row-start-1">
         <ScheduleList
+          slug={profile.team.slug}
           schedule={profile.schedule}
           odds={odds}
           nextId={card && !final ? card.game.id : null}

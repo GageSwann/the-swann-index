@@ -2,12 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { Suspense } from "react"
 
-import { RatingTrendChart } from "@/components/charts/lazy"
 import { PageHeading } from "@/components/layout/page-heading"
-import { ProjectionCard } from "@/components/team/projection-card"
-import { RankProfile } from "@/components/team/rank-profile"
-import { ResumeCard } from "@/components/team/resume-card"
-import { ScheduleTable } from "@/components/team/schedule-table"
 import { PageTeamLight } from "@/components/team/page-team-light"
 import { TeamHeader } from "@/components/team/team-header"
 import { TeamOverview } from "@/components/team/team-overview"
@@ -34,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ownImage: true,
     title: team.school,
     description: r?.rank_resume
-      ? `${team.school} (${rec}) is ${rankText(r.rank_resume, teamDivision(team))} in the TSI Résumé rankings and ${r.rank_power ? rankText(r.rank_power, teamDivision(team)) : "unranked"} in Power, rating ${signed(r.rating)}. Schedule, win chances and rating trend.`
+      ? `${team.school} (${rec}) is ${rankText(r.rank_resume, teamDivision(team))} in the TSI Résumé rankings and ${r.rank_power ? rankText(r.rank_power, teamDivision(team)) : "unranked"} in Power, rating ${signed(r.rating)}. Schedule, next game and ranking neighbors.`
       : `${team.school} (${rec}): schedule and TSI win chances.`,
   })
 }
@@ -58,9 +53,8 @@ async function TeamView({ params }: Props) {
   if (!profile) notFound()
   const division = teamDivision(profile.team)
   const ranked = (division === "fcs" ? fcs : fbs)?.teams ?? []
-  const row = ranked.find((t) => t.team.slug === slug)
   const odds = scheduleOdds(profile.schedule)
-  // Every schedule on the page shows Résumé ranks (owner, #202), within the team's division.
+  // The schedule shows Résumé ranks (owner, #202), within the team's division.
   const ranks = new Map(
     ranked.flatMap((t) => (t.rank_resume != null ? [[t.team.id, t.rank_resume] as const] : [])),
   )
@@ -74,24 +68,6 @@ async function TeamView({ params }: Props) {
         odds={odds}
         ranked={ranked}
         division={division}
-        ranks={ranks}
-      />
-      {row && <RankProfile row={row} count={ranked.length} division={division} />}
-      <ProjectionCard profile={profile} />
-      {profile.history.length > 0 && (
-        <section aria-labelledby="trend-heading" className="space-y-3">
-          <h2 id="trend-heading" className="text-2xl font-semibold font-stretch-condensed">
-            Rating trend
-          </h2>
-          <RatingTrendChart series={[{ team: profile.team, history: profile.history }]} />
-        </section>
-      )}
-      <ResumeCard profile={profile} />
-      <ScheduleTable
-        schedule={profile.schedule}
-        odds={odds}
-        division={division}
-        benchmarkRank={profile.resume?.benchmark_rank}
         ranks={ranks}
       />
     </div>
