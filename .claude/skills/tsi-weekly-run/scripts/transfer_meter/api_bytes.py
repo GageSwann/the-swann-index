@@ -9,7 +9,7 @@ import urllib.request
 
 from meterlib import counters
 
-API = "http://127.0.0.1:8001"
+API = "http://127.0.0.1:8001/cfb"  # college football's paths are under /cfb (#183, #185)
 
 
 def get(path):
@@ -43,6 +43,7 @@ paths = [
     "/teams?division=fbs",
     f"/teams/{slug}",
     f"/teams/{fcs_slug}",
+    f"/teams/{slug}/games",  # the team schedule page (#217)
     f"/weeks/{season}/{week}/games?division=fbs",
     f"/weeks/{season}/{week}/games?division=fcs",
     f"/weeks/{season}/{week}/games?division=all",
