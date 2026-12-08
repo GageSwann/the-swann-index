@@ -152,13 +152,18 @@ nightly run. CFBD lists the games but no seeds, so the field is entered by hand 
    2 the 7/10, 3 the 6/11, 4 the 5/12).
 2. Add the season to `CFP_BRACKETS` in `backend/src/tsi/sim/cfp_brackets.py`: the 12 team
    slugs by seed and the announcement time in UTC (import `UTC` from `datetime`). A run
-   before that time ignores the field.
+   before that time ignores the field. Also enter `quarterfinal_bowls` (the bowl of seeds
+   1-4's quarterfinals, in that order; 2026: Peach, Fiesta, Cotton, Rose): the bye teams'
+   Next Game cards name them (#227).
 3. Run the tests, commit and push before the next 11:00 UTC run (backend only: no site
    build). Check that CI passed and Render deployed.
 4. After that run, check that `/cfb/playoffs` says "Bracket" with the 12 seeds, and that
    `/cfb/playoff?division=fbs` has `official: true`. A bracket with an unknown or repeated
    team, or one that contradicts a first-round game CFBD lists, is logged and ignored, and
-   the projected field stays. Games CFBD hasn't listed yet are fine.
+   the projected field stays. Games CFBD hasn't listed yet are fine. Then check a bye
+   team: `GET /cfb/teams/{seed-1 slug}` has `playoff_next` (the quarterfinal, its bowl, the
+   two candidates and the deciding first-round game) and its team page shows the playoff
+   card. CFBD lists the quarterfinals only once their teams are known (#227).
 
 If it is missed, the page keeps TSI's projected field until the postseason starts (2026:
 Dec 14), when its odds stop. Entering it later works from the next run.
