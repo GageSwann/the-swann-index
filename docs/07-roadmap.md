@@ -21,6 +21,7 @@ Work one item at a time: build → test → tick → commit, then stop for revie
 - [x] **Where the schedule goes on team pages (owner, #222, 2026-12-08):** four layouts compared (with sample CBB and CBASE seasons); the owner picked D: the schedule as a sideways strip under the header, opening on the latest game, then the standings (held to the card's height), the Next Game card and the rankings.
 - [x] **The full schedule on the team page (owner, #223, 2026-12-08):** the strip and the team schedule page gave way to the full schedule list across the page, under the three columns (`/cfb/teams/{slug}/schedule` redirects); the standings keep normal-size rows and scroll, centered on the team.
 - [x] **Next Game card: "Full Schedule" jumps to the schedule; every card the same height (#225, owner, 2026-12-08).**
+- [x] **TSI publishes the whole season (#226, owner, 2026-12-08):** every remaining game gets TSI's prediction and lines, not just the next 8 days (bowls and the CFP as soon as their teams are set); the standings box holds 12 rows; the independents' note sits in the middle.
 - [ ] **"Full Standings" on the conference standings (owner):** once there is a standings page.
 - [ ] **Team page schedule, more per game (owner, #223):** the full width leaves room for more data per game; plan what with the owner.
 - [x] **Dropped the team profile's `schedule` field and the warm-up's `/schedule` visits (#224, owner OK'd 2026-12-08).**

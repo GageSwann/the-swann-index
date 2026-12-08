@@ -13,7 +13,7 @@ Personal college football rating model + prediction engine + public read-only da
 
 - **2026-12-01:** totals run ~2 points high in 2025–26 (FCS drives in the FBS scoring level, a prior that no longer averages 0); seven fixes tested, none adopted; **no model change until after the season** (#215). The runbook covers entering the CFP field.
 - **2026-12-04:** the badge sits on every card's top line (#216); each team has a schedule page, `/cfb/teams/{slug}/schedule` (one list, owner's pick; `GET /cfb/teams/{slug}/games`), and the team page ends at its four sections (#217); the team profile API dropped the Résumé breakdown and projection (#218); the footer sits right under a page's content (#219).
-- **2026-12-08:** the 2026 CFP field entered late and live the same day; bowls and FCS quarterfinals checked (#220). Team pages: the conference standings with each conference's tiebreakers (`tsi/standings/`, #221), held to the Next Game card's height (owner's pick of four layouts, #222), a large conference scrolling at normal row size, centered on the team; the full schedule across the page under them, and the team schedule page folded in (redirects, #223); the profile API's `schedule` field and the warm-up's schedule visits dropped (#224); the Next Game card's "Full Schedule" jumps to it, and the row has a floor so cards without lines don't shrink the standings (#225).
+- **2026-12-08:** the 2026 CFP field entered late and live the same day; bowls and FCS quarterfinals checked (#220). Team pages: the conference standings with each conference's tiebreakers (`tsi/standings/`, #221), held to the Next Game card's height (owner's pick of four layouts, #222), a large conference scrolling at normal row size, centered on the team; the full schedule across the page under them, and the team schedule page folded in (redirects, #223); the profile API's `schedule` field and the warm-up's schedule visits dropped (#224); the Next Game card's "Full Schedule" jumps to it, and the row has a floor so cards without lines don't shrink the standings (#225); TSI publishes every remaining game of the season, not just the next 8 days (bowls and the CFP get lines as soon as their teams are set), and the standings box holds 12 rows (#226).
 
 ## Read before building
 The plan lives in `docs/`. Read the roadmap and the doc for the area you're touching:
@@ -24,7 +24,7 @@ The plan lives in `docs/`. Read the roadmap and the doc for the area you're touc
 - `docs/03-data-sources.md`: CFBD endpoints, caching, call budget, data conventions, quality checks
 - `docs/04-model.md` / `docs/05-sportsbook.md`: model, Book and season-sim math, with backtest results
 - `docs/06-frontend.md`: design system, lighting, page specs
-- `docs/decisions.md`: append an entry when a meaningful decision is made or changed (newest at bottom; #1–#225 so far). Never rewrite old entries.
+- `docs/decisions.md`: append an entry when a meaningful decision is made or changed (newest at bottom; #1–#226 so far). Never rewrite old entries.
 
 ## How we work
 - **Step by step.** One roadmap item at a time: build → test → tick → commit → push. Stop for review between items; don't build ahead. When the owner says "finish phase X", do the whole phase, then stop and discuss.
@@ -90,7 +90,7 @@ uv run ruff check . ; uv run ruff format .
 # Live (the nightly job runs `tsi run`)
 uv run tsi run                  # ingest -> rate (+ season sim) -> grade -> publish (--dry-run, --no-ingest, --week N, --postseason)
 uv run tsi rate                 # today's ratings + rankings -> live model_run (--dry-run)
-uv run tsi book publish        # board for the next 8 days -> new snapshots + picks (--dry-run, --days, --show)
+uv run tsi book publish        # board for the rest of the season (#226; was 8 days) -> new snapshots + picks (--dry-run, --days, --show)
 uv run tsi book grade          # grade locked-snapshot picks of finished games, record closing lines
 uv run tsi model rankings       # current Power + Résumé rankings (--season, --top, --by resume)
 uv run tsi serve               # read-only API at http://127.0.0.1:8000 (docs at /docs; --reload, --port)
