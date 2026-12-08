@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ownImage: true,
     title: team.school,
     description: r?.rank_resume
-      ? `${team.school} (${rec}) is ${rankText(r.rank_resume, teamDivision(team))} in the TSI Résumé rankings and ${r.rank_power ? rankText(r.rank_power, teamDivision(team)) : "unranked"} in Power, rating ${signed(r.rating)}. Schedule, next game and ranking neighbors.`
+      ? `${team.school} (${rec}) is ${rankText(r.rank_resume, teamDivision(team))} in the TSI Résumé rankings and ${r.rank_power ? rankText(r.rank_power, teamDivision(team)) : "unranked"} in Power, rating ${signed(r.rating)}. Schedule, conference standings, next game and ranking neighbors.`
       : `${team.school} (${rec}): schedule and TSI win chances.`,
   })
 }
