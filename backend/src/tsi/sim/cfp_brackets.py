@@ -22,6 +22,9 @@ from datetime import UTC, datetime
 class OfficialCfpBracket:
     announced: datetime  # UTC
     field: tuple[str, ...]  # team slugs by seed
+    # Where each quarterfinal is played, in `cfp_format` order (seeds 1-4's games), for the
+    # bye teams' next-game cards (#227); optional.
+    quarterfinal_bowls: tuple[str, ...] = ()
 
 
 CFP_BRACKETS: dict[int, OfficialCfpBracket] = {
@@ -45,5 +48,7 @@ CFP_BRACKETS: dict[int, OfficialCfpBracket] = {
             "iowa",
             "boise-state",
         ),
+        # NBC Sports' and Yahoo Sports' brackets (#220): 1 v 8/9, 2 v 7/10, 3 v 6/11, 4 v 5/12.
+        quarterfinal_bowls=("Peach Bowl", "Fiesta Bowl", "Cotton Bowl", "Rose Bowl"),
     ),
 }

@@ -24,6 +24,7 @@ from tsi.divisions import LISTED_DIVISIONS, RATED_DIVISION, rated_individually
 from tsi.services.read.common import AdjustmentNote, note_of, result_of
 from tsi.services.read.game_card import GameCard, game_card, team_records
 from tsi.services.read.games import game_summaries
+from tsi.services.read.playoff_next import PlayoffNext, playoff_next
 from tsi.services.read.standings import ConferenceStandings, conference_standings
 
 
@@ -69,6 +70,10 @@ class TeamProfile:
     next_game: GameCard | None = None
     # The team's conference standings with its tiebreakers (#221); None for independents.
     standings: ConferenceStandings | None = None
+    # A playoff team still alive whose next round CFBD doesn't list yet (a bye, or a winner
+    # waiting on another game): the round and the opponent or its candidates (#227). Only
+    # when every game on the schedule is final.
+    playoff_next: PlayoffNext | None = None
 
 
 def team_list(session: Session, season: int, division: str = RATED_DIVISION) -> list[TeamRef]:
@@ -140,6 +145,11 @@ def team_profile(
         next_game=card,
         standings=conference_standings(
             session, season, refs[team_id], now, latest.id if latest else None
+        ),
+        playoff_next=(
+            playoff_next(session, season, refs[team_id], now)
+            if card is None or card.game.result is not None and card.game.result.final
+            else None
         ),
     )
 

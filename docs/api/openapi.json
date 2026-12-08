@@ -203,6 +203,26 @@
         "title": "ConsensusLine",
         "type": "object"
       },
+      "DecidingGame": {
+        "description": "The scheduled game whose winner is the opponent.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "start_time": {
+            "format": "date-time",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "start_time"
+        ],
+        "title": "DecidingGame",
+        "type": "object"
+      },
       "FairMarkets": {
         "properties": {
           "alt_spreads": {
@@ -1054,6 +1074,30 @@
         "title": "Playoff",
         "type": "object"
       },
+      "PlayoffEntry": {
+        "properties": {
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "team": {
+            "$ref": "#/components/schemas/TeamRef"
+          }
+        },
+        "required": [
+          "team",
+          "seed"
+        ],
+        "title": "PlayoffEntry",
+        "type": "object"
+      },
       "PlayoffGameView": {
         "description": "A scheduled or played playoff game; the site matches it to a bracket game by its\ntwo teams.",
         "properties": {
@@ -1123,6 +1167,73 @@
           "home_win_prob"
         ],
         "title": "PlayoffGameView",
+        "type": "object"
+      },
+      "PlayoffNext": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/PlayoffEntry"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "deciding_game": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecidingGame"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opponent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayoffEntry"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "site": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "site",
+          "seed",
+          "opponent",
+          "candidates",
+          "deciding_game"
+        ],
+        "title": "PlayoffNext",
         "type": "object"
       },
       "PlayoffTeam": {
@@ -1882,6 +1993,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/GameCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "playoff_next": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PlayoffNext"
               },
               {
                 "type": "null"
