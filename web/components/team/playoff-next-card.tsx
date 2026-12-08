@@ -1,0 +1,146 @@
+import Link from "next/link"
+
+import { CardHeading } from "@/components/home/game-of-week"
+import type { PlayoffNext, TeamRecord, TeamRef } from "@/lib/api/types"
+import { record } from "@/lib/format/numbers"
+import { formatShortDay } from "@/lib/format/time"
+import { cfb } from "@/lib/routes"
+import { cn } from "@/lib/utils"
+
+import { NeutralTag } from "./site-mark"
+import { TeamLogo } from "./team-logo"
+
+type Entry = PlayoffNext["candidates"][number]
+
+/**
+ * A playoff team's next round before CFBD lists the game (owner, #227): a bye team, or a
+ * winner waiting on another game. In the Next Game card's frame: the round (and the CFP
+ * quarterfinal's bowl), "Date to be announced", the team with its seed, and the opponent
+ * or "Winner of" the teams that can still get there, with the deciding game's link. No
+ * prediction until the game is on the schedule (the next nightly run publishes it).
+ */
+export function PlayoffNextCard({
+  team,
+  rec,
+  conf,
+  next,
+  neutral,
+  link,
+}: {
+  team: TeamRef
+  rec: TeamRecord
+  conf: TeamRecord | null | undefined
+  next: PlayoffNext
+  neutral: boolean // the CFP's rounds are at neutral sites; the FCS's at the higher seed
+  link?: { href: string; label: string }
+}) {
+  const deciding = next.deciding_game
+  return (
+    <section aria-labelledby="next-game" className="flex h-full min-w-0 flex-col gap-2">
+      <CardHeading id="next-game" title="Next Game" link={link} />
+      <div className="flex flex-1 flex-col justify-between gap-5 rounded-md border border-border bg-card p-5">
+        <div className="space-y-0.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="min-w-0 text-sm font-semibold text-foreground">
+              {next.title}
+              {next.site && (
+                <span className="font-normal text-muted-foreground"> · {next.site}</span>
+              )}
+            </p>
+            <span className="shrink-0 rounded-full border border-border px-2.5 py-0.5 text-xs font-medium">
+              Upcoming
+            </span>
+          </div>
+          <p className="text-sm text-muted-foreground">Date to be announced</p>
+        </div>
+
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-4">
+          {next.opponent ? (
+            <Side entry={next.opponent} />
+          ) : (
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-sm text-muted-foreground">Winner of</span>
+              <ul className="space-y-2">
+                {next.candidates.map((c) => (
+                  <li key={c.team.id}>
+                    <Link
+                      href={cfb.team(c.team.slug)}
+                      className="group flex min-w-0 items-center gap-2.5"
+                    >
+                      <TeamLogo team={c.team} size={28} />
+                      <span className="truncate text-lg font-bold font-stretch-condensed group-hover:underline">
+                        <Seed seed={c.seed} />
+                        {c.team.school}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {deciding && (
+                <Link
+                  href={cfb.game(deciding.id)}
+                  className="text-sm text-muted-foreground underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
+                >
+                  {formatShortDay(deciding.start_time)}: game center
+                </Link>
+              )}
+            </div>
+          )}
+          <span className="self-center text-sm text-muted-foreground">
+            {neutral ? <NeutralTag /> : "vs"}
+          </span>
+          <Side
+            entry={{ team, seed: next.seed ?? null }}
+            line={`${record(rec.wins, rec.losses, rec.ties)}${conf ? ` (${record(conf.wins, conf.losses, conf.ties)})` : ""}`}
+            alignEnd
+          />
+        </div>
+
+        <p className="border-t border-border pt-4 text-sm text-muted-foreground">
+          {next.opponent
+            ? "TSI publishes its prediction once the game is on the schedule."
+            : "TSI publishes its prediction once the matchup is set."}
+        </p>
+      </div>
+    </section>
+  )
+}
+
+/** "(8) " before a seeded team's name, the bracket's way (an unseeded FCS team has none). */
+function Seed({ seed }: { seed: number | null | undefined }) {
+  if (seed == null) return null
+  return <span className="text-muted-foreground tabular-nums">({seed}) </span>
+}
+
+function Side({
+  entry,
+  line,
+  alignEnd = false,
+}: {
+  entry: Entry
+  line?: string
+  alignEnd?: boolean
+}) {
+  return (
+    <div
+      className={cn(
+        "flex min-w-0 flex-col gap-2",
+        alignEnd ? "items-end text-right" : "items-start",
+      )}
+    >
+      <Link
+        href={cfb.team(entry.team.slug)}
+        className={cn("group flex min-w-0 flex-col gap-2", alignEnd ? "items-end" : "items-start")}
+      >
+        <TeamLogo team={entry.team} size={48} />
+        <span className="max-w-full text-2xl leading-tight font-bold text-balance font-stretch-condensed group-hover:underline">
+          {entry.team.school}
+        </span>
+      </Link>
+      <span className="text-sm text-muted-foreground">
+        {entry.seed != null ? `No. ${entry.seed} seed` : "Unseeded"}
+        {line && ` · ${line}`}
+      </span>
+    </div>
+  )
+}

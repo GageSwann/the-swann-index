@@ -62,21 +62,7 @@ export function GameOfWeekCard({
   link,
 }: Props) {
   const headingId = id ?? `gotw-${division}`
-  const heading = (
-    <div className="flex items-baseline justify-between gap-3">
-      <h2 id={headingId} className="text-lg font-semibold font-stretch-condensed">
-        {title ?? TITLE[division]}
-      </h2>
-      {link && (
-        <a
-          href={link.href}
-          className="text-sm text-muted-foreground underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
-        >
-          {link.label}
-        </a>
-      )}
-    </div>
-  )
+  const heading = <CardHeading id={headingId} title={title ?? TITLE[division]} link={link} />
   const p = pick?.game.prediction ?? null
   if (!pick) {
     return (
@@ -216,6 +202,34 @@ export function GameOfWeekCard({
         )}
       </div>
     </section>
+  )
+}
+
+/** The title above a game card, with an optional link on its right (#225); shared with the
+ * team page's playoff card (#227). */
+export function CardHeading({
+  id,
+  title,
+  link,
+}: {
+  id: string
+  title: string
+  link?: { href: string; label: string }
+}) {
+  return (
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={id} className="text-lg font-semibold font-stretch-condensed">
+        {title}
+      </h2>
+      {link && (
+        <a
+          href={link.href}
+          className="text-sm text-muted-foreground underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
+        >
+          {link.label}
+        </a>
+      )}
+    </div>
   )
 }
 

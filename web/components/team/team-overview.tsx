@@ -4,7 +4,10 @@ import type { Division } from "@/lib/divisions"
 import { gameWhen } from "@/lib/format/time"
 
 import { ConferenceStandingsList } from "./conference-standings"
+import { PlayoffNextCard } from "./playoff-next-card"
 import { RankNeighbors } from "./rank-neighbors"
+
+const SCHEDULE_LINK = { href: "#schedule", label: "Full Schedule" }
 
 /**
  * Under the team header (owner, #199, #222): three columns: the team's conference standings
@@ -31,17 +34,29 @@ export function TeamOverview({
   return (
     <div className="grid gap-8 lg:grid-cols-[15.5rem_minmax(0,1fr)_15.5rem] xl:grid-cols-[18rem_minmax(0,1fr)_18rem]">
       <div className="min-w-0 lg:col-start-2 lg:row-start-1">
-        <GameOfWeekCard
-          id="next-game"
-          title={final ? "Last Game" : "Next Game"}
-          pick={card}
-          teams={resumeTop}
-          division={division}
-          when={card ? gameWhen(card.game) : null}
-          empty="No games on the schedule yet."
-          className="h-full"
-          link={{ href: "#schedule", label: "Full Schedule" }}
-        />
+        {profile.playoff_next ? (
+          // A playoff team whose next round CFBD doesn't list yet (#227).
+          <PlayoffNextCard
+            team={profile.team}
+            rec={{ wins: profile.wins, losses: profile.losses, ties: profile.ties }}
+            conf={profile.conf_record}
+            next={profile.playoff_next}
+            neutral={division !== "fcs" || profile.playoff_next.title.endsWith("Championship")}
+            link={SCHEDULE_LINK}
+          />
+        ) : (
+          <GameOfWeekCard
+            id="next-game"
+            title={final ? "Last Game" : "Next Game"}
+            pick={card}
+            teams={resumeTop}
+            division={division}
+            when={card ? gameWhen(card.game) : null}
+            empty="No games on the schedule yet."
+            className="h-full"
+            link={SCHEDULE_LINK}
+          />
+        )}
       </div>
       <div className="min-w-0 lg:col-start-3 lg:row-start-1">
         <RankNeighbors ranked={ranked} slug={profile.team.slug} division={division} />
