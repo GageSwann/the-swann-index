@@ -34,6 +34,9 @@ type Props = {
   title?: string // default: "FBS Game of the Week"
   id?: string // the heading's id (default: gotw-<division>)
   empty?: string // shown without a game or a prediction
+  // A link on the title's right, like the rankings' "Full Rankings" (the team page's
+  // "Full Schedule", #225: a jump to the schedule below).
+  link?: { href: string; label: string }
 }
 
 const TITLE: Record<Division, string> = {
@@ -56,12 +59,23 @@ export function GameOfWeekCard({
   title,
   id,
   empty,
+  link,
 }: Props) {
   const headingId = id ?? `gotw-${division}`
   const heading = (
-    <h2 id={headingId} className="text-lg font-semibold font-stretch-condensed">
-      {title ?? TITLE[division]}
-    </h2>
+    <div className="flex items-baseline justify-between gap-3">
+      <h2 id={headingId} className="text-lg font-semibold font-stretch-condensed">
+        {title ?? TITLE[division]}
+      </h2>
+      {link && (
+        <a
+          href={link.href}
+          className="text-sm text-muted-foreground underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
+        >
+          {link.label}
+        </a>
+      )}
+    </div>
   )
   const p = pick?.game.prediction ?? null
   if (!pick) {

@@ -17,7 +17,11 @@ export function TeamScheduleSection({
   ranks: BoardRanks
 }) {
   return (
-    <section id="schedule" aria-labelledby="schedule-heading" className="min-w-0 space-y-2">
+    <section
+      id="schedule"
+      aria-labelledby="schedule-heading"
+      className="min-w-0 scroll-mt-6 space-y-2"
+    >
       <h2 id="schedule-heading" className="text-lg font-semibold font-stretch-condensed">
         {data ? `${data.season} Schedule` : "Schedule"}
       </h2>
