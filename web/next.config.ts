@@ -40,6 +40,9 @@ const nextConfig: NextConfig = {
       { source: "/playoff/:path*", destination: "/cfb/playoffs/:path*", permanent: true },
       { source: "/teams/:path*", destination: "/cfb/teams/:path*", permanent: true },
       { source: "/games/:path*", destination: "/cfb/games/:path*", permanent: true },
+      // The team schedule page (#217) folded into the team page (#223). Not permanent, so
+      // browsers don't remember it while the team page's layout is still settling.
+      { source: "/cfb/teams/:slug/schedule", destination: "/cfb/teams/:slug", permanent: false },
     ])
   },
   // Baseline browser protections on every page (Phase 6 security pass, decision #81).

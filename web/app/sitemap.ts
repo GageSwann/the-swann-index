@@ -5,8 +5,7 @@ import { cfb } from "@/lib/routes"
 import { currentScheduleWeek } from "@/lib/schedule-week"
 import { SITE_URL } from "@/lib/site"
 
-/** Main pages, the current week and every FBS and FCS team page and
- * its schedule (#217; used once indexing is on). */
+/** Main pages, the current week and every FBS and FCS team page (used once indexing is on). */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [meta, teams] = await Promise.all([getMeta(), getTeams({ division: "all" })])
   const season = meta.season
@@ -26,11 +25,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
   return [
     ...pages.map((path) => ({ url: `${SITE_URL}${path}`, changeFrequency: "daily" as const })),
-    ...teams.flatMap((t) =>
-      [cfb.team(t.slug), cfb.teamSchedule(t.slug)].map((path) => ({
-        url: `${SITE_URL}${path}`,
-        changeFrequency: "daily" as const,
-      })),
-    ),
+    ...teams.map((t) => ({
+      url: `${SITE_URL}${cfb.team(t.slug)}`,
+      changeFrequency: "daily" as const,
+    })),
   ]
 }

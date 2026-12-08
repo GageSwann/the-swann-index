@@ -23,8 +23,6 @@ export const cfb = {
   playoffs: (division: Division = "fbs") =>
     division === "fbs" ? `${CFB}/playoffs` : `${CFB}/playoffs/${division}`,
   team: (slug: string) => `${CFB}/teams/${slug}`,
-  /** A team's schedule page (#217): this season's games as schedule cards. */
-  teamSchedule: (slug: string) => `${CFB}/teams/${slug}/schedule`,
   game: (id: number) => `${CFB}/games/${id}`,
   /** The header search's team list (JSON, #193). */
   searchIndex: `${CFB}/search-index`,
