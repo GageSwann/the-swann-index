@@ -15,9 +15,9 @@ import { ScrollToTeam } from "./scroll-to-team"
  * record with the conference's own tiebreakers (the API's `standings`). Conferences that
  * play in divisions (the Sun Belt, the SWAC) show each division under its name. The team's
  * own row is highlighted. On wide screens the list is held to the Next Game card's height
- * (#222): a small conference's rows share the space; a large one's keep their normal size and
- * scroll, opening with the team in the middle (#223, `scroll-to-team.tsx`). Independents get the same box, empty but for a note (sections
- * never hide, #90).
+ * (#222) and sized for 12 rows (#226): 12 teams fill it exactly, fewer stretch, more scroll
+ * at the same row height, opening with the team in the middle (#223, `scroll-to-team.tsx`).
+ * Independents get the same box with a note in its middle (sections never hide, #90).
  */
 export function ConferenceStandingsList({
   team,
@@ -33,7 +33,7 @@ export function ConferenceStandingsList({
         {title}
       </h2>
       {!standings ? (
-        <p className="flex-1 rounded-md border border-border bg-card p-4 text-sm text-muted-foreground">
+        <p className="flex flex-1 items-center justify-center rounded-md border border-border bg-card p-4 text-center text-sm text-balance text-muted-foreground">
           {team.school} plays as an independent, outside any conference&apos;s standings.
         </p>
       ) : (
@@ -79,7 +79,7 @@ function Row({
   const overall = record(row.wins, row.losses, row.ties)
   const conference = record(row.conf_wins, row.conf_losses, row.conf_ties)
   return (
-    <li className={cn("flex flex-[1_0_auto]", me && "bg-muted")}>
+    <li className={cn("flex flex-[1_0_calc(100%/12)]", me && "bg-muted")}>
       <Link
         href={cfb.team(row.team.slug)}
         aria-current={me ? "page" : undefined}

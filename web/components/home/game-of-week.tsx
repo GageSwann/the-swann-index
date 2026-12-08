@@ -226,12 +226,12 @@ function venueLine(v: NonNullable<CardGame["venue"]>): string {
 }
 
 /** Why a game has no TSI prediction (#200): an opponent TSI doesn't rate (D-II and below),
- * or it is more than 8 days away (TSI publishes 8 days ahead). */
+ * or TSI hasn't published it yet (it does with the next nightly run, #226; once 8 days ahead). */
 function noPredictionReason(game: CardGame["game"], final: boolean): string {
   const unrated = [game.home, game.away].some((t) => t.division !== "fbs" && t.division !== "fcs")
   if (unrated) return "TSI doesn't predict games against teams outside FBS and FCS."
   if (final) return "TSI didn't publish a prediction for this game."
-  return "TSI publishes its prediction for a game 8 days before kickoff."
+  return "TSI publishes its prediction for this game with the next nightly run."
 }
 
 function Side({

@@ -47,7 +47,7 @@ export function TeamOverview({
         <RankNeighbors ranked={ranked} slug={profile.team.slug} division={division} />
       </div>
       {/* The standings fill the row, which is at least as tall as a full card with TSI's
-          lines (#225): a card without lines (more than 8 days out) stretches to the same
+          lines (#225): a card without lines (a game not yet published) stretches to the same
           size, so every team page shows the same standings box. */}
       <div className="relative min-w-0 lg:col-start-1 lg:row-start-1 lg:min-h-[37rem]">
         <div className="lg:absolute lg:inset-0">

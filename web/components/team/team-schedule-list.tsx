@@ -51,7 +51,7 @@ export function TeamScheduleList({
 
 /** Under a season-sim forecast (#144): where the numbers come from, and when the real one comes. */
 const FORECAST_NOTE =
-  "Season forecast. TSI publishes its prediction, with lines, 8 days before kickoff."
+  "Season forecast. TSI publishes its prediction, with lines, with the next nightly run."
 
 function Row({ team, entry, ranks }: { team: TeamRef; entry: TeamGame; ranks: BoardRanks }) {
   const { game, forecast } = entry

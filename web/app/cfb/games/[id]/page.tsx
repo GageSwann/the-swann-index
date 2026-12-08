@@ -95,7 +95,7 @@ async function GameCenterView({ params }: Props) {
         <p className="text-muted-foreground">
           {game.result
             ? "TSI has no prediction for this game."
-            : "TSI hasn't published a prediction for this game yet. It appears after the next daily run once the game is within eight days."}
+            : "TSI hasn't published a prediction for this game yet. It appears after the next daily run."}
         </p>
       )}
       {home && away && (
