@@ -163,6 +163,41 @@ nightly run. CFBD lists the games but no seeds, so the field is entered by hand 
 If it is missed, the page keeps TSI's projected field until the postseason starts (2026:
 Dec 14), when its odds stop. Entering it later works from the next run.
 
+**How it was done in 2026 (#220; entered two days late, on Dec 8):**
+- The field is newer than Claude's training data: search the web, and accept the seeds only
+  when two major outlets agree on the seeds, the first round and the quarterfinal bowls
+  (2026: NBC Sports' and Yahoo Sports' bracket pages). Ignore older pieces that show a
+  committee ranking's projected bracket. The owner asked Claude to pull the field and push it.
+- Slugs: check all 12 against `teams` on the local copy (`select slug from teams where slug
+  = any(:s)`). Grepping the code isn't enough: `wake-forest` appears nowhere in it.
+- Production's first-round pairs, without a database read: `GET /cfb/weeks/{season}/1/games
+  ?season_type=postseason&division=all` on the live API (~100 KB; notes "College Football
+  Playoff First Round Game"; fields `kickoff`, `notes`, `home.slug`, `away.slug`). Each
+  pair must be seeds 5/12, 6/11, 7/10 or 8/9 of the entered field, or the run rejects it.
+- Local check before pushing: `project_season(session, now, load_artifact(), sims=2000)`
+  (`tsi.services.season_sim`; engine from `make_engine(get_settings())`) gives
+  `cfp_official = True`, the 12 teams with `playoff.make` 1 at their seeds, no other FBS
+  team above 0. `tsi run --no-ingest --dry-run` doesn't print the playoff path.
+- **Live the same day:** the owner may ask for the site now rather than at 11:00 UTC. Then
+  `gh workflow run daily-refresh.yml` (a manual run skips the gate; ~4–7 min, ~3 MB of
+  Neon, ~4 CFBD calls; the day's 14:23 backup then skips). Wait with a bounded
+  `gh run watch` in the background, then check `/cfb/playoff?division=fbs` (`official:
+  true`, `as_of` = the manual run) and the live `/cfb/playoffs` page ("Bracket"). A
+  bracket-only push doesn't need Render: the run checks out `main` itself.
+
+### Bowl games (each December)
+
+Nothing to enter: the games loader brings regular-season and postseason games in the
+nightly ingest, so bowls appear once CFBD lists them (2026: by Dec 8 production held all 36
+announced bowls, the Celebration Bowl and the CFP first round, 41 games). To check, compare
+`/cfb/weeks/{season}/1/games?season_type=postseason&division=all` with a published list of
+pairings (kickoffs are UTC, so night games show the next day). The CFP quarterfinals and
+later rounds appear only once CFBD knows their teams. The FCS quarterfinals and later rounds
+are filed as **regular season**, week 15 (`/cfb/weeks/{season}/15/games?division=fcs`, notes
+"FCS Championship - Quarterfinals"), never on the Bowl Season page; check that they follow
+the bracket's pairings and that `/cfb/playoff?division=fcs` has exactly the eight teams with
+`quarterfinal_prob` 1.
+
 ## 4. Deploys and rollbacks
 
 How a change ships:
