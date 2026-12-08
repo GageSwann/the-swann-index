@@ -1,4 +1,5 @@
-"""`/teams` and `/teams/{slug}`: team list, and a team's profile, rating history and schedule."""
+"""`/teams` and `/teams/{slug}`: team list, and a team's profile, rating history, next game
+and conference standings (the schedule is `/teams/{slug}/games`, #223)."""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -8,7 +9,6 @@ from sqlalchemy.orm import Session
 from tsi.db.queries.adjustments import season_adjustments
 from tsi.db.queries.games import GameRow, team_games
 from tsi.db.queries.runs import latest_rating_run, rating_history
-from tsi.db.queries.sim import stored_outlooks
 from tsi.db.queries.snapshots import current_snapshots
 from tsi.db.queries.team_info import (
     Record,
@@ -24,7 +24,6 @@ from tsi.divisions import LISTED_DIVISIONS, RATED_DIVISION, rated_individually
 from tsi.services.read.common import AdjustmentNote, note_of, result_of
 from tsi.services.read.game_card import GameCard, game_card, team_records
 from tsi.services.read.games import game_summaries
-from tsi.services.read.schedule_view import ScheduleGame, schedule_game
 from tsi.services.read.standings import ConferenceStandings, conference_standings
 
 
@@ -62,7 +61,6 @@ class TeamProfile:
     ties: int
     ratings: TeamRatings | None
     history: list[RatingPoint]
-    schedule: list[ScheduleGame]
     adjustments: list[AdjustmentNote]  # manual adjustments in effect now (decision #104)
     # Conference record (title games excluded, #190); None for independents (#199).
     conf_record: Record | None = None
@@ -102,11 +100,8 @@ def team_profile(
         if g.completed and g.home_points is not None and g.start_time and g.start_time < now
     ]
     rec = tally_records(finished).get(team_id, Record())
-    snaps = current_snapshots(session, [g.id for g in games], now)
     division = refs[team_id].division or ""
     rated = rated_individually(division, season)  # FBS, and FCS from 2022 (#109)
-    upcoming = [g.id for g in games if not g.completed]
-    outlooks = stored_outlooks(session, latest.id, upcoming) if latest and upcoming else {}
     # The next game's card, and both teams' records as of now, like the header's (#199).
     shown = _next_game(games)
     recs = team_records(
@@ -117,6 +112,8 @@ def team_profile(
     )
     card = None
     if shown is not None:
+        # Only the card's game: the schedule left the profile (#223).
+        snaps = current_snapshots(session, [shown.id], now)
         summary = game_summaries(session, [shown], now, {shown.id: snaps.get(shown.id, [])}, refs)
         venue = game_venues(session, [shown.id]).get(shown.id)
         card = game_card(summary[0], recs, venue, shown.notes)
@@ -133,10 +130,6 @@ def team_profile(
             )
             for h in (rating_history(session, season, team_id) if rated else [])
             if h.rating is not None  # runs without a season rating (the first days) are skipped
-        ],
-        schedule=[
-            schedule_game(g, team_id, refs, snaps.get(g.id, []), now, outlooks.get(g.id))
-            for g in games
         ],
         adjustments=[
             note_of(a)

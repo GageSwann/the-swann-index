@@ -81,21 +81,13 @@ def test_team_list_and_profile(api: TestClient) -> None:
     assert [t["school"] for t in teams] == ["Alpha", "Bravo", "Charlie", "Delta"]  # FBS only
     assert (alpha["wins"], alpha["losses"], alpha["ratings"]["rank_power"]) == (1, 0, 1)
     assert len(alpha["history"]) == 2
-    first, live = alpha["schedule"]
-    assert (first["outcome"], first["team_points"], first["opponent"]["slug"]) == ("W", 30, "bravo")
-    # In progress: the locked pre-kickoff snapshot (Alpha -4), never the post-kickoff one (-9).
-    assert live["spread"] == -4.0 and live["site"] == "home"
-    assert (first["kickoff_tbd"], live["kickoff_tbd"]) == (False, False)  # 13.5: site's clock
     assert api.get("/cfb/teams/nope").status_code == 404
-    assert alpha["adjustments"] == [] and live["adjusted"] is False
+    assert alpha["adjustments"] == []
     bravo = ok(api, "/cfb/teams/bravo")
     assert [a["reason"] for a in bravo["adjustments"]] == ["QB out"]
-    assert [g["adjusted"] for g in bravo["schedule"]] == [True, True]  # week 1, Bravo-Delta
     # Only what the team page and the game center show (#218): no Résumé breakdown or
-    # season projection any more.
-    assert not {"resume", "projection"} & alpha.keys()
-    dropped = {"opponent_rating", "opponent_rank", "benchmark_win_prob", "in_resume"}
-    assert not dropped & first.keys()
+    # season projection; no schedule either (#223: the team page reads `/games`).
+    assert not {"resume", "projection", "schedule"} & alpha.keys()
 
 
 def test_team_next_game_card(api: TestClient) -> None:
@@ -292,20 +284,6 @@ def test_fcs_team_profile(api: TestClient) -> None:
 
     assert (echo["ratings"]["rating"], echo["ratings"]["rank_power"]) == (-30.0, 1)
     assert len(echo["history"]) == 1  # FCS teams are stored from the week-2 run on
-    (foxtrot_game,) = echo["schedule"]
-    # Not published yet: last night's sim forecast, from Echo's (home) view (#144).
-    assert foxtrot_game["win_prob"] is None
-    assert foxtrot_game["forecast"] == {
-        "team_points": 30.0,
-        "opponent_points": 20.0,
-        "win_prob": 0.75,
-        "spread": -10.0,
-        "adjusted": False,
-    }
-    foxtrot = ok(api, "/cfb/teams/foxtrot")["schedule"][0]["forecast"]
-    assert (foxtrot["win_prob"], foxtrot["spread"]) == (0.25, 10.0)  # the away side
-    # Published games keep their snapshot and carry no forecast.
-    assert all(g["forecast"] is None for g in ok(api, "/cfb/teams/bravo")["schedule"])
 
 
 def test_team_games(api: TestClient) -> None:

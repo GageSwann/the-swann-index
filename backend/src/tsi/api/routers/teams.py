@@ -28,8 +28,8 @@ async def get_team(
     now: NowDep,
     season: int | None = None,
 ) -> TeamProfile:
-    """Team profile: ratings and ranks, rating history, schedule with results and TSI odds,
-    and the next game's card."""
+    """Team profile: ratings and ranks, rating history, the next game's card and the
+    conference standings. The schedule is `/teams/{slug}/games` (#223)."""
     profile = await read(
         sessions, lambda s: team_profile(s, slug, season_or_current(season, now), now)
     )

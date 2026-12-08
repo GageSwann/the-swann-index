@@ -1588,205 +1588,6 @@
         "title": "Record",
         "type": "object"
       },
-      "ScheduleForecast": {
-        "description": "Last night's season-simulation forecast, from this team's view (#144): shown for\ngames TSI hasn't published a prediction for yet (beyond the 8-day window).",
-        "properties": {
-          "adjusted": {
-            "title": "Adjusted",
-            "type": "boolean"
-          },
-          "opponent_points": {
-            "title": "Opponent Points",
-            "type": "number"
-          },
-          "spread": {
-            "title": "Spread",
-            "type": "number"
-          },
-          "team_points": {
-            "title": "Team Points",
-            "type": "number"
-          },
-          "win_prob": {
-            "title": "Win Prob",
-            "type": "number"
-          }
-        },
-        "required": [
-          "team_points",
-          "opponent_points",
-          "win_prob",
-          "spread",
-          "adjusted"
-        ],
-        "title": "ScheduleForecast",
-        "type": "object"
-      },
-      "ScheduleGame": {
-        "properties": {
-          "adjusted": {
-            "title": "Adjusted",
-            "type": "boolean"
-          },
-          "forecast": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ScheduleForecast"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "game_id": {
-            "title": "Game Id",
-            "type": "integer"
-          },
-          "kickoff": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Kickoff"
-          },
-          "kickoff_tbd": {
-            "default": false,
-            "title": "Kickoff Tbd",
-            "type": "boolean"
-          },
-          "opponent": {
-            "$ref": "#/components/schemas/TeamRef"
-          },
-          "opponent_points": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Opponent Points"
-          },
-          "outcome": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Outcome"
-          },
-          "projected_opponent": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Projected Opponent"
-          },
-          "projected_team": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Projected Team"
-          },
-          "rebuilt": {
-            "default": false,
-            "title": "Rebuilt",
-            "type": "boolean"
-          },
-          "result": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Score"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "season_type": {
-            "title": "Season Type",
-            "type": "string"
-          },
-          "site": {
-            "title": "Site",
-            "type": "string"
-          },
-          "spread": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Spread"
-          },
-          "team_points": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Team Points"
-          },
-          "week": {
-            "title": "Week",
-            "type": "integer"
-          },
-          "win_prob": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Win Prob"
-          }
-        },
-        "required": [
-          "game_id",
-          "kickoff",
-          "week",
-          "season_type",
-          "opponent",
-          "site",
-          "result",
-          "team_points",
-          "opponent_points",
-          "outcome",
-          "projected_team",
-          "projected_opponent",
-          "win_prob",
-          "spread",
-          "adjusted"
-        ],
-        "title": "ScheduleGame",
-        "type": "object"
-      },
       "Score": {
         "properties": {
           "away_points": {
@@ -2097,13 +1898,6 @@
               }
             ]
           },
-          "schedule": {
-            "items": {
-              "$ref": "#/components/schemas/ScheduleGame"
-            },
-            "title": "Schedule",
-            "type": "array"
-          },
           "season": {
             "title": "Season",
             "type": "integer"
@@ -2138,7 +1932,6 @@
           "ties",
           "ratings",
           "history",
-          "schedule",
           "adjustments"
         ],
         "title": "TeamProfile",
@@ -2994,7 +2787,7 @@
     },
     "/cfb/teams/{slug}": {
       "get": {
-        "description": "Team profile: ratings and ranks, rating history, schedule with results and TSI odds,\nand the next game's card.",
+        "description": "Team profile: ratings and ranks, rating history, the next game's card and the\nconference standings. The schedule is `/teams/{slug}/games` (#223).",
         "operationId": "get_team",
         "parameters": [
           {
