@@ -254,6 +254,13 @@ export interface components {
             /** Seed */
             seed?: number | null;
         };
+        /** ConferenceStandings */
+        ConferenceStandings: {
+            /** Conference */
+            conference: string;
+            /** Groups */
+            groups: components["schemas"]["StandingsGroup"][];
+        };
         /** ConsensusLine */
         ConsensusLine: {
             /** Away Ml */
@@ -804,6 +811,31 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** StandingsGroup */
+        StandingsGroup: {
+            /** Name */
+            name: string | null;
+            /** Rows */
+            rows: components["schemas"]["StandingsRow"][];
+        };
+        /** StandingsRow */
+        StandingsRow: {
+            /** Conf Losses */
+            conf_losses: number;
+            /** Conf Ties */
+            conf_ties: number;
+            /** Conf Wins */
+            conf_wins: number;
+            /** Losses */
+            losses: number;
+            /** Place */
+            place: number;
+            team: components["schemas"]["TeamRef"];
+            /** Ties */
+            ties: number;
+            /** Wins */
+            wins: number;
+        };
         /** TeamGame */
         TeamGame: {
             forecast: components["schemas"]["GameForecast"] | null;
@@ -826,6 +858,7 @@ export interface components {
             schedule: components["schemas"]["ScheduleGame"][];
             /** Season */
             season: number;
+            standings?: components["schemas"]["ConferenceStandings"] | null;
             team: components["schemas"]["TeamRef"];
             /** Ties */
             ties: number;
