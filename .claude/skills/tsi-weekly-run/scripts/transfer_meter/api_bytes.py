@@ -43,7 +43,7 @@ paths = [
     "/teams?division=fbs",
     f"/teams/{slug}",
     f"/teams/{fcs_slug}",
-    f"/teams/{slug}/games",  # the team schedule page (#217)
+    f"/teams/{slug}/games",  # the team page's full schedule (#223)
     f"/weeks/{season}/{week}/games?division=fbs",
     f"/weeks/{season}/{week}/games?division=fcs",
     f"/weeks/{season}/{week}/games?division=all",

@@ -106,14 +106,14 @@ jobs:
           # ~1 s while it builds. Visit the main pages and both Top 25s' team pages now, one at
           # a time (Render's free tier refuses bursts), so readers get them ready-made.
           # College football's pages and API paths are under /cfb (#183). Bowl season has its
-          # own schedule page (#212). Each Top 25 team's schedule page right after its team page
-          # (#217): one ~12 KB read each.
+          # own schedule page (#212). Team pages carry their full schedule (#223; the team
+          # schedule pages are gone).
           WEEK=$(curl -fsS --max-time 60 "$API_URL/cfb/meta/current" | jq -r '"\(.season)/" + (if .season_type == "postseason" then "bowls" else ([.week, 1] | max | tostring) end)')
           # The Power pages right after their Résumé pages: the same cached reads, so no extra API calls (#206).
           PAGES="/cfb /cfb/rankings /cfb/rankings/power /cfb/schedule/$WEEK /cfb/playoffs /cfb/playoffs/fcs /cfb/rankings/fcs /cfb/rankings/fcs/power /cfb/rankings/all /cfb/schedule/$WEEK/fcs /cfb/schedule/$WEEK/all"
           for division in fbs fcs; do
             TEAMS=$(curl -fsS --max-time 60 "$API_URL/cfb/rankings?type=power&division=$division" | jq -r '.teams[:25][].team.slug')
-            for slug in $TEAMS; do PAGES="$PAGES /cfb/teams/$slug /cfb/teams/$slug/schedule"; done
+            for slug in $TEAMS; do PAGES="$PAGES /cfb/teams/$slug"; done
           done
           for page in $PAGES; do
             curl -fsS -L -o /dev/null -w "%{http_code} %{time_total}s $page\n" --max-time 120 \

@@ -64,7 +64,7 @@ What a healthy log says:
 | `rate 138 FBS teams, #1 ... -> model_runs.id=N` | new daily ratings + rankings |
 | `grade N picks W-L-P, +X units` | locked picks of finished games graded; 0 on days without finished games |
 | `board N games, N TSI Plays` / `publish N new snapshots (N unchanged), N picks` | predictions for the next 8 days; a snapshot is inserted only when something changed |
-| `{"revalidated":"tsi",...}` then `200 0.4s /cfb`, `200 1.2s /cfb/teams/...`, ... | the site's cache was expired (`expire: 0`, Phase 12.2) and ~110 pages rebuilt one by one: 11 main pages plus the FBS and FCS Power Top 25 team pages, each followed by its schedule page (`/cfb/teams/{slug}/schedule`, #217); ~1-2 s each when fresh |
+| `{"revalidated":"tsi",...}` then `200 0.4s /cfb`, `200 1.2s /cfb/teams/...`, ... | the site's cache was expired (`expire: 0`, Phase 12.2) and ~60 pages rebuilt one by one: 11 main pages plus the FBS and FCS Power Top 25 team pages (each with its full schedule since #223; the separate schedule pages are gone, #224); ~1-2 s each when fresh |
 
 The last job (`transfer`, #179) puts Neon's transfer for the period on the run's summary page (`gh run view <run-id>` shows annotations): a warning means over 80 MB a day on average; an open issue "Neon transfer: on pace to go over" means find the cause (doc 10 §1) before the period runs out. "Skipped" means the `NEON_API_KEY` secret or `NEON_PROJECT_ID` variable is missing.
 

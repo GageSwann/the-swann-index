@@ -19,8 +19,8 @@ Things learned the hard way. `CLAUDE.md` keeps the short version of each; the de
 | A full site build (~120 pages) | 17.6 MB | 9.95 MB (2026-11-20) |
 | `/rankings` · `/playoff` · week board | ~267 · ~189 · 145–200 KB | ~200 (#154) · ~152 · ~55 KB (FBS/FCS), ~100 KB (All) (#155) |
 | Home page rankings | ~0.8 MB (four full rankings) | ~22 KB (`/rankings/top`, #155) |
-| `/teams/{slug}` | ~87 KB | ~8 KB after #148; 42 KB with the rebuilt season's ~90 runs; **~20 KB** after #154 (history grows ~90 B per run); ~20.7 KB, 14 queries after #218; **~37 KB, 21 queries** with the conference standings (#221: the conference's games, members, ratings and records; Big Ten, the largest) |
-| `/teams/{slug}/games` (#217) | — | **~13 KB** (the team page's schedule since #223, read next to the profile: a team page build reads ~50 KB; the warm-up's visits to the old `/schedule` addresses follow the redirect to an already warm page) |
+| `/teams/{slug}` | ~87 KB | ~8 KB after #148; 42 KB with the rebuilt season's ~90 runs; **~20 KB** after #154 (history grows ~90 B per run); ~20.7 KB, 14 queries after #218; **~37 KB, 21 queries** with the conference standings (#221: the conference's games, members, ratings and records; Big Ten, the largest); **~32 KB, 19 queries** without the schedule (#224; Indiana) |
+| `/teams/{slug}/games` (#217) | — | **~13 KB** (the team page's schedule since #223, read next to the profile: a team page build reads ~45 KB; the warm-up visits only the team pages, #224) |
 | Home page | 764 KB | same (largest left) |
 
 **Heavy (never against Neon without the owner's OK):** `tsi backtest run` / `book`, scratch experiments, `tsi model fit`, `tsi model carry`, the backtest and migrate-with-reload workflows, `tsi ingest season`, a full replay (13.8), `pg_dump`. Run them on a **local copy** (§2) and write only results to Neon. **Light:** the nightly job, the API, site builds (but batch pushes: each web push rebuilds the site from the live API).
