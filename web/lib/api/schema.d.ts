@@ -160,8 +160,8 @@ export interface paths {
         };
         /**
          * Get Team
-         * @description Team profile: ratings and ranks, rating history, schedule with results and TSI odds,
-         *     and the next game's card.
+         * @description Team profile: ratings and ranks, rating history, the next game's card and the
+         *     conference standings. The schedule is `/teams/{slug}/games` (#223).
          */
         get: operations["get_team"];
         put?: never;
@@ -689,65 +689,6 @@ export interface components {
              */
             wins: number;
         };
-        /**
-         * ScheduleForecast
-         * @description Last night's season-simulation forecast, from this team's view (#144): shown for
-         *     games TSI hasn't published a prediction for yet (beyond the 8-day window).
-         */
-        ScheduleForecast: {
-            /** Adjusted */
-            adjusted: boolean;
-            /** Opponent Points */
-            opponent_points: number;
-            /** Spread */
-            spread: number;
-            /** Team Points */
-            team_points: number;
-            /** Win Prob */
-            win_prob: number;
-        };
-        /** ScheduleGame */
-        ScheduleGame: {
-            /** Adjusted */
-            adjusted: boolean;
-            forecast?: components["schemas"]["ScheduleForecast"] | null;
-            /** Game Id */
-            game_id: number;
-            /** Kickoff */
-            kickoff: string | null;
-            /**
-             * Kickoff Tbd
-             * @default false
-             */
-            kickoff_tbd: boolean;
-            opponent: components["schemas"]["TeamRef"];
-            /** Opponent Points */
-            opponent_points: number | null;
-            /** Outcome */
-            outcome: string | null;
-            /** Projected Opponent */
-            projected_opponent: number | null;
-            /** Projected Team */
-            projected_team: number | null;
-            /**
-             * Rebuilt
-             * @default false
-             */
-            rebuilt: boolean;
-            result: components["schemas"]["Score"] | null;
-            /** Season Type */
-            season_type: string;
-            /** Site */
-            site: string;
-            /** Spread */
-            spread: number | null;
-            /** Team Points */
-            team_points: number | null;
-            /** Week */
-            week: number;
-            /** Win Prob */
-            win_prob: number | null;
-        };
         /** Score */
         Score: {
             /** Away Points */
@@ -854,8 +795,6 @@ export interface components {
             losses: number;
             next_game?: components["schemas"]["GameCard"] | null;
             ratings: components["schemas"]["TeamRatings"] | null;
-            /** Schedule */
-            schedule: components["schemas"]["ScheduleGame"][];
             /** Season */
             season: number;
             standings?: components["schemas"]["ConferenceStandings"] | null;

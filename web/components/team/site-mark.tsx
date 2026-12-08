@@ -1,5 +1,7 @@
-import type { ScheduleGame } from "@/lib/api/types"
 import { cn } from "@/lib/utils"
+
+/** Where a game is played, from the team's side. */
+export type Site = "home" | "away" | "neutral"
 
 const MARK: Record<string, { mark: string; spoken: string }> = {
   home: { mark: "vs", spoken: "vs." },
@@ -31,7 +33,7 @@ export function NeutralTag({ className }: { className?: string }) {
  * "vs" at home, "at" away, the boxed "N" on a neutral field (#208; replacing #201–#203's line
  * under the name), so the opponents' names line up.
  */
-export function SiteMark({ site }: { site: ScheduleGame["site"] }) {
+export function SiteMark({ site }: { site: Site }) {
   if (site === "neutral") return <NeutralTag className="w-5 shrink-0" />
   const m = MARK[site] ?? MARK.home
   return (
