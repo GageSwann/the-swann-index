@@ -124,6 +124,31 @@ def test_team_next_game_card(api: TestClient) -> None:
     assert delta["title"] == "Test Bowl" and card["title"] is None
 
 
+def test_team_conference_standings(api: TestClient) -> None:
+    """The team page's standings (#221): the team's conference, one group without divisions,
+    overall and conference records. The seed has no conference games, so every team is
+    0-0 and the ladder falls back to TSI's season rating (Alpha 12, Delta 6, Charlie -4,
+    Bravo -8)."""
+    standings = ok(api, "/cfb/teams/charlie")["standings"]
+
+    assert standings["conference"] == "Test"
+    [group] = standings["groups"]
+    assert group["name"] is None
+    rows = group["rows"]
+    assert [r["team"]["slug"] for r in rows] == ["alpha", "delta", "charlie", "bravo"]
+    assert [r["place"] for r in rows] == [1, 2, 3, 4]
+    alpha = rows[0]
+    assert (alpha["wins"], alpha["losses"], alpha["conf_wins"], alpha["conf_losses"]) == (
+        1,
+        0,
+        0,
+        0,
+    )
+    # FCS teams get their own conference's table
+    echo = ok(api, "/cfb/teams/echo")["standings"]
+    assert [r["team"]["slug"] for r in echo["groups"][0]["rows"]] == ["echo", "foxtrot"]
+
+
 def test_week_board(api: TestClient) -> None:
     board = ok(api, "/cfb/weeks/2026/2/games")
     games = {g["id"]: g for g in board["games"]}

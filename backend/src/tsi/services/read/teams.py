@@ -25,6 +25,7 @@ from tsi.services.read.common import AdjustmentNote, note_of, result_of
 from tsi.services.read.game_card import GameCard, game_card, team_records
 from tsi.services.read.games import game_summaries
 from tsi.services.read.schedule_view import ScheduleGame, schedule_game
+from tsi.services.read.standings import ConferenceStandings, conference_standings
 
 
 @dataclass(frozen=True)
@@ -68,6 +69,8 @@ class TeamProfile:
     # The next game not yet final, as the Game of the Week card shows it; once the season's
     # games are all final, the last one played (#199). None without games.
     next_game: GameCard | None = None
+    # The team's conference standings with its tiebreakers (#221); None for independents.
+    standings: ConferenceStandings | None = None
 
 
 def team_list(session: Session, season: int, division: str = RATED_DIVISION) -> list[TeamRef]:
@@ -142,6 +145,9 @@ def team_profile(
         ],
         conf_record=recs.conference_of(refs[team_id]),
         next_game=card,
+        standings=conference_standings(
+            session, season, refs[team_id], now, latest.id if latest else None
+        ),
     )
 
 

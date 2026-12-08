@@ -98,6 +98,7 @@ def stored_ratings(
     run_ids: Iterable[int],
     team_id: int | None = None,
     basis: str | None = None,
+    team_ids: Iterable[int] | None = None,  # only these teams (the standings, #221)
 ) -> dict[int, list[StoredRating]]:
     """run id -> its raw ratings (both bases, or only `basis`), optionally for one team."""
     query = select(
@@ -116,6 +117,8 @@ def stored_ratings(
     ).where(one_of(TeamRating.run_id, run_ids), TeamRating.variant == "raw")
     if team_id is not None:
         query = query.where(TeamRating.team_id == team_id)
+    if team_ids is not None:
+        query = query.where(one_of(TeamRating.team_id, list(team_ids)))
     if basis is not None:  # half the rows when only one rating set is used (#148)
         query = query.where(TeamRating.basis == basis)
     out: dict[int, list[StoredRating]] = defaultdict(list)
@@ -130,11 +133,14 @@ def records(
     before: datetime,
     team_ids: Iterable[int] | None = None,
     conference_only: bool = False,
+    regular_only: bool = False,
 ) -> dict[int, Record]:
     """Win-loss records of every team (or only `team_ids`) from games completed and kicked
     off before `before`. `conference_only`: the conference record, as the standings count it
     (#190): games CFBD flags as conference games, without conference title games (billed
     as a "championship", like the season sim's standings, `db/queries/conference.py`).
+    `regular_only`: regular-season games without title games (the Big 12's "total wins in a
+    12-game season", #221).
 
     Tallied in the database (one row per team instead of every game of every division).
     """
@@ -145,6 +151,11 @@ def records(
         Game.away_points.is_not(None),
         Game.start_time < before,
     ]
+    if regular_only:
+        done += [
+            Game.season_type == "regular",
+            or_(Game.notes.is_(None), ~Game.notes.ilike("%championship%")),
+        ]
     if conference_only:
         done += [
             Game.conference_game,

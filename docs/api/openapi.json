@@ -109,6 +109,27 @@
         "title": "BracketSlot",
         "type": "object"
       },
+      "ConferenceStandings": {
+        "properties": {
+          "conference": {
+            "title": "Conference",
+            "type": "string"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/StandingsGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conference",
+          "groups"
+        ],
+        "title": "ConferenceStandings",
+        "type": "object"
+      },
       "ConsensusLine": {
         "properties": {
           "away_ml": {
@@ -1916,6 +1937,81 @@
         "title": "SnapshotView",
         "type": "object"
       },
+      "StandingsGroup": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StandingsRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "rows"
+        ],
+        "title": "StandingsGroup",
+        "type": "object"
+      },
+      "StandingsRow": {
+        "properties": {
+          "conf_losses": {
+            "title": "Conf Losses",
+            "type": "integer"
+          },
+          "conf_ties": {
+            "title": "Conf Ties",
+            "type": "integer"
+          },
+          "conf_wins": {
+            "title": "Conf Wins",
+            "type": "integer"
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "place": {
+            "title": "Place",
+            "type": "integer"
+          },
+          "team": {
+            "$ref": "#/components/schemas/TeamRef"
+          },
+          "ties": {
+            "title": "Ties",
+            "type": "integer"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "place",
+          "team",
+          "wins",
+          "losses",
+          "ties",
+          "conf_wins",
+          "conf_losses",
+          "conf_ties"
+        ],
+        "title": "StandingsRow",
+        "type": "object"
+      },
       "TeamGame": {
         "properties": {
           "forecast": {
@@ -2011,6 +2107,16 @@
           "season": {
             "title": "Season",
             "type": "integer"
+          },
+          "standings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConferenceStandings"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "team": {
             "$ref": "#/components/schemas/TeamRef"

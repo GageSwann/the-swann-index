@@ -41,7 +41,10 @@ class ConferenceGameRow:
 
 
 def conference_members(
-    session: Session, season: int, divisions: Sequence[str] = (RATED_DIVISION,)
+    session: Session,
+    season: int,
+    divisions: Sequence[str] = (RATED_DIVISION,),
+    conference: str | None = None,  # only this conference's members (the standings, #221)
 ) -> list[Member]:
     query = select(
         TeamSeason.team_id,
@@ -49,6 +52,8 @@ def conference_members(
         TeamSeason.conference_division,
         TeamSeason.division,
     ).where(TeamSeason.season == season, one_of(TeamSeason.division, divisions))
+    if conference is not None:
+        query = query.where(TeamSeason.conference == conference)
     return [Member(*row) for row in session.execute(query)]
 
 
@@ -86,8 +91,11 @@ def moved_up_teams(session: Session, season: int, seasons: int) -> set[int]:
     return set(session.scalars(select(first.c.team_id).where(below_first)))
 
 
-def conference_games(session: Session, season: int) -> list[ConferenceGameRow]:
-    """Regular-season conference games plus anything billed as a championship."""
+def conference_games(
+    session: Session, season: int, team_ids: Sequence[int] | None = None
+) -> list[ConferenceGameRow]:
+    """Regular-season conference games plus anything billed as a championship; with
+    `team_ids`, only games between two of those teams (one conference's, #221)."""
     query = select(
         Game.id,
         Game.start_time,
@@ -103,4 +111,6 @@ def conference_games(session: Session, season: int) -> list[ConferenceGameRow]:
         Game.season_type == "regular",
         or_(Game.conference_game, Game.notes.ilike("%championship%")),
     )
+    if team_ids is not None:
+        query = query.where(one_of(Game.home_id, team_ids), one_of(Game.away_id, team_ids))
     return [ConferenceGameRow(*row) for row in session.execute(query)]
