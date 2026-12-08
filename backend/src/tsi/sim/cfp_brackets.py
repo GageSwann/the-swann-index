@@ -15,7 +15,7 @@ the run, so a replay of an earlier day never sees the field.
 """
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 
 
 @dataclass(frozen=True)
@@ -24,4 +24,26 @@ class OfficialCfpBracket:
     field: tuple[str, ...]  # team slugs by seed
 
 
-CFP_BRACKETS: dict[int, OfficialCfpBracket] = {}
+CFP_BRACKETS: dict[int, OfficialCfpBracket] = {
+    # Announced Sunday, Dec 6, 2026 (selection show, noon ET). First round: 12 Boise State
+    # at 5 Texas, 11 Iowa at 6 Tennessee, 10 Texas Tech at 7 Miami, 9 Indiana at 8 BYU.
+    # Quarterfinals: 1 Georgia v 8/9 (Peach), 2 Utah v 7/10 (Fiesta), 3 Notre Dame v 6/11
+    # (Cotton), 4 Wake Forest v 5/12 (Rose), as in `cfp_format.FORMAT_2026`.
+    2026: OfficialCfpBracket(
+        announced=datetime(2026, 12, 6, 17, tzinfo=UTC),
+        field=(
+            "georgia",
+            "utah",
+            "notre-dame",
+            "wake-forest",
+            "texas",
+            "tennessee",
+            "miami",
+            "byu",
+            "indiana",
+            "texas-tech",
+            "iowa",
+            "boise-state",
+        ),
+    ),
+}
