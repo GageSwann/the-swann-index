@@ -20,7 +20,7 @@ Things learned the hard way. `CLAUDE.md` keeps the short version of each; the de
 | `/rankings` · `/playoff` · week board | ~267 · ~189 · 145–200 KB | ~200 (#154) · ~152 · ~55 KB (FBS/FCS), ~100 KB (All) (#155) |
 | Home page rankings | ~0.8 MB (four full rankings) | ~22 KB (`/rankings/top`, #155) |
 | `/teams/{slug}` | ~87 KB | ~8 KB after #148; 42 KB with the rebuilt season's ~90 runs; **~20 KB** after #154 (history grows ~90 B per run); ~20.7 KB, 14 queries after #218; **~37 KB, 21 queries** with the conference standings (#221: the conference's games, members, ratings and records; Big Ten, the largest) |
-| `/teams/{slug}/games` (#217) | — | **~13 KB** (the team schedule page; the nightly warm-up reads the Top 25s' 50 pages: ~0.6 MB a day) |
+| `/teams/{slug}/games` (#217) | — | **~13 KB** (the team page's schedule since #223, read next to the profile: a team page build reads ~50 KB; the warm-up's visits to the old `/schedule` addresses follow the redirect to an already warm page) |
 | Home page | 764 KB | same (largest left) |
 
 **Heavy (never against Neon without the owner's OK):** `tsi backtest run` / `book`, scratch experiments, `tsi model fit`, `tsi model carry`, the backtest and migrate-with-reload workflows, `tsi ingest season`, a full replay (13.8), `pg_dump`. Run them on a **local copy** (§2) and write only results to Neon. **Light:** the nightly job, the API, site builds (but batch pushes: each web push rebuilds the site from the live API).
@@ -132,7 +132,7 @@ Both PCs have one; it is where heavy work runs (§1).
 - **Every page address comes from `lib/routes.ts`** (`cfb.team(slug)`, `cfb.schedule(season, week, division)`, ...; #184): college football lives under `/cfb`; the old addresses redirect (308) in `next.config.ts`.
 - **A new dynamic route needs `generateStaticParams`** (#217): without it, cache components treat the page as fully dynamic and the header's `usePathname()` fails with "`usePathname()` in a Client Component outside of `<Suspense>`" (the dev overlay's "3 Issues"). Team routes prerender the current Top 25 like the team page; others render on first visit.
 - **Page loading and the footer** (#219): `<main>` has no minimum height, so the footer sits right under a finished page. Every page-level `<Suspense>` fallback is `PageLoading` (`components/layout/page-loading.tsx`, a screen tall) so streamed content can't push a visible footer around (#87). Use it for new pages' fallbacks, not a bare `PageHeading`.
-- **Team pages are a short overview** (owner, #217): header, then Schedule, Next Game, Résumé and Power Rankings, then the footer. More about a team gets its own page under `/cfb/teams/{slug}/` (the schedule is the first), not new sections below.
+- **Team pages** (owner, #217, #223): header, then the standings, Next Game, Résumé and Power Rankings, then the full schedule, then the footer. More about a team gets its own page under `/cfb/teams/{slug}/`, not new sections below.
 
 **Data and caching**
 - **Only through `web/lib/api/queries.ts`** (server-only, `"use cache"` + `cacheLife("tsi")` + tags); never `fetch` the API elsewhere. Data the browser needs (the header search's team list, #193) goes through a route handler that calls those cached functions (`app/cfb/search-index/route.ts`: prerendered, refreshed by the nightly revalidation); with the same arguments as a page it shares that page's cache entry, so it adds no API or Neon reads. The browser fetches such a file once and works locally; never per keystroke. New `cacheLife` profiles need `next typegen` (part of `npm run typecheck`).
@@ -164,7 +164,7 @@ Both PCs have one; it is where heavy work runs (§1).
 - Table headers: `components/ui/head-cell.tsx`. Dates: `lib/format/time.ts`. `cn` merges conflicting Tailwind classes, so `className` overrides win. No shadcn components remain (#77).
 - **Long names:** a `TeamLink` inside a flex row needs a `min-w-0` wrapper to truncate (full name on hover); otherwise it overlaps its neighbours (biggest movers, the bracket; roadmap 12.7).
 - **Screen-reader tables** ignore `sr-only`'s 1 px width and can widen a page on phones: wrap the table in an `sr-only` div (13.7).
-- Page metadata: `pageMeta()` from `lib/metadata.ts`; pass `ownImage: true` on routes with an `opengraph-image` file. A nested route without its own image (the team schedule page) passes ``image: `${cfb.team(slug)}/opengraph-image` `` instead: `ownImage` there leaves it with none (#217). Indexing is off until `ALLOW_INDEXING=1` (#86).
+- Page metadata: `pageMeta()` from `lib/metadata.ts`; pass `ownImage: true` on routes with an `opengraph-image` file. A nested route without its own image (the team schedule page had one, #217) passes ``image: `${cfb.team(slug)}/opengraph-image` `` instead: `ownImage` there leaves it with none (#217). Indexing is off until `ALLOW_INDEXING=1` (#86).
 
 **Checks and dependencies**
 - Run `npm run check` on its own and confirm exit 0 before committing (don't pipe it). `lib/api/schema.d.ts` is Prettier-ignored (formatting it breaks `api:check`). After deleting a route, clear `web/.next` (stale `.next/dev/types` break `tsc`).
