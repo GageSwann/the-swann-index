@@ -6,9 +6,9 @@ the same live code, at the nightly cutoff (11:00 UTC) and with only data from ga
 kicked off before it (rule 1). What it produces:
 - a rating run at the cutoff (stored by `rebuild_store`, `params.job = "rebuild"`), so
   the rating history, ranks and Sunday movement baselines have every day;
-- the nightly board (8 days of forecasts, priced like a publish). A game keeps the
-  forecast of the last replayed day before its kickoff; rebuilt forecasts are never
-  published snapshots (rule 2, #57) and never get picks;
+- the nightly board (the season's remaining games since #226, 8 days before; priced like
+  a publish). A game keeps the forecast of the last replayed day before its kickoff;
+  rebuilt forecasts are never published snapshots (rule 2, #57) and never get picks;
 - on Sundays (Eastern), the season sim and that poll week's games of the week (#141).
 
 Nothing here writes, ingests, publishes or grades.
@@ -38,7 +38,7 @@ CUTOFF = time(11, 0)  # the nightly job's start (UTC), cron-job.org since #126
 class RebuiltDay:
     as_of: datetime  # the cutoff the day is computed at
     ratings: LiveRatings
-    board: list[BoardGame]  # the nightly board's window (8 days), priced as published
+    board: list[BoardGame]  # the nightly board's window, priced as published
     sim: SeasonProjection | None  # Sundays only
     games_of_week: list[GameOfWeekPick]  # Sundays only
 

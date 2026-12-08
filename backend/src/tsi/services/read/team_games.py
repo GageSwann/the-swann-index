@@ -2,10 +2,10 @@
 
 Every game on the team's schedule in the week board's shape (`GameSummary`: TSI's shown
 snapshot, the market, the result), plus the game's name (#211) and, for an unplayed game
-TSI hasn't published yet (beyond the 8-day window), last night's season-sim forecast
-(#144), so the whole season reads at a glance. The header's record and conference record
-come with it. Reads only what the page shows: the team's games, their current snapshots,
-markets and the sim forecasts of its unplayed games.
+TSI hasn't published yet (added since the last run; until #226, beyond the 8-day window),
+last night's season-sim forecast (#144), so the whole season reads at a glance. The
+header's record and conference record come with it. Reads only what the page shows: the
+team's games, their current snapshots, markets and the sim forecasts of its unplayed games.
 """
 
 from dataclasses import dataclass

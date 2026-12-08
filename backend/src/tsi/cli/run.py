@@ -11,7 +11,7 @@ from tsi.services.run import RunResult, run_pipeline
 
 def run(
     week: int | None = typer.Option(
-        None, help="Publish only this week's games (default: next 8 days)."
+        None, help="Publish only this week's games (default: the rest of the season, #226)."
     ),
     postseason: bool = typer.Option(False, help="With --week: a postseason week."),
     ingest: bool = typer.Option(True, help="Refresh from CFBD first (~4 calls)."),

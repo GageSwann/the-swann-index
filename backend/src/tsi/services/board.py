@@ -29,8 +29,11 @@ from tsi.model.artifact import ModelArtifact
 from tsi.services.live_inputs import LiveInputs, load_live_inputs
 from tsi.services.predict import GameForecast, forecast_games
 
-DEFAULT_DAYS = 8  # a full week of games ahead
-SEASON_DAYS = 200  # window when a specific week is asked for
+SEASON_DAYS = 200  # the rest of the season (build_board keeps only this season's games)
+# The nightly board covers every remaining game of the season (owner, #226; was 8 days, #55),
+# so a game far ahead (a bowl, the CFP) has TSI's prediction and lines as soon as both teams
+# are set. A whole-season board reads ~0.1 MB more a night than 8 days did (measured).
+DEFAULT_DAYS = SEASON_DAYS
 
 
 @dataclass(frozen=True)

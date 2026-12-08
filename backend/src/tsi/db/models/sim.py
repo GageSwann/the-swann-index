@@ -35,7 +35,8 @@ class SimResult(CreatedAtMixin, Base):
 class SimGameForecast(CreatedAtMixin, Base):
     """The forecast the season simulation used for each remaining regular-season game
     (#144): the official one, adjusted when manual adjustments apply. Team pages show it
-    for games TSI hasn't published yet (beyond the 8-day window)."""
+    for games TSI hasn't published yet (added since the last run; until #226, beyond the
+    8-day window)."""
 
     __tablename__ = "sim_game_forecasts"
 
