@@ -276,6 +276,19 @@ export interface components {
             /** Total */
             total: number | null;
         };
+        /**
+         * DecidingGame
+         * @description The scheduled game whose winner is the opponent.
+         */
+        DecidingGame: {
+            /** Id */
+            id: number;
+            /**
+             * Start Time
+             * Format: date-time
+             */
+            start_time: string;
+        };
         /** FairMarkets */
         FairMarkets: {
             /** Alt Spreads */
@@ -508,6 +521,12 @@ export interface components {
             /** Week */
             week: number;
         };
+        /** PlayoffEntry */
+        PlayoffEntry: {
+            /** Seed */
+            seed: number | null;
+            team: components["schemas"]["TeamRef"];
+        };
         /**
          * PlayoffGameView
          * @description A scheduled or played playoff game; the site matches it to a bracket game by its
@@ -533,6 +552,19 @@ export interface components {
              * Format: date-time
              */
             start_time: string;
+        };
+        /** PlayoffNext */
+        PlayoffNext: {
+            /** Candidates */
+            candidates: components["schemas"]["PlayoffEntry"][];
+            deciding_game: components["schemas"]["DecidingGame"] | null;
+            opponent: components["schemas"]["PlayoffEntry"] | null;
+            /** Seed */
+            seed: number | null;
+            /** Site */
+            site: string | null;
+            /** Title */
+            title: string;
         };
         /** PlayoffTeam */
         PlayoffTeam: {
@@ -794,6 +826,7 @@ export interface components {
             /** Losses */
             losses: number;
             next_game?: components["schemas"]["GameCard"] | null;
+            playoff_next?: components["schemas"]["PlayoffNext"] | null;
             ratings: components["schemas"]["TeamRatings"] | null;
             /** Season */
             season: number;
