@@ -7,15 +7,16 @@ final although it plays again. The official bracket (`sim/cfp_brackets.py`,
 whose game decides it.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from sqlalchemy.orm import Session
 
 from tsi.db.queries.playoff_games import PlayoffGame, cfp_schedule, fcs_playoff_schedule
-from tsi.db.queries.team_info import TeamRef, team_refs
+from tsi.db.queries.team_info import Record, TeamRef, team_refs
 from tsi.divisions import FCS
 from tsi.services.read.bracket_rounds import BracketRound, cfp_rounds, fcs_rounds
+from tsi.services.read.game_card import team_records
 from tsi.services.read.playoff_bracket import official_field_ids
 from tsi.sim.cfp_brackets import CFP_BRACKETS
 from tsi.sim.cfp_format import FORMAT_2026
@@ -31,6 +32,9 @@ FCS_ROUNDS = ("First Round", "Second Round", "Quarterfinal", "Semifinal", "Champ
 class PlayoffEntry:
     team: TeamRef
     seed: int | None  # None: an unseeded FCS team
+    # Records as of now, like the game cards' (#231); None for an independent's conference.
+    record: Record = field(default_factory=Record)
+    conf_record: Record | None = None
 
 
 @dataclass(frozen=True)
@@ -67,19 +71,26 @@ def playoff_next(session: Session, season: int, team: TeamRef, now: datetime) ->
         seeds = FORMAT_2026.field_size
     if bracket is None or team.slug not in bracket.field:
         return None
-    field = official_field_ids(session, season, FCS if fcs else "fbs")
-    if field is None:
+    seeded = official_field_ids(session, season, FCS if fcs else "fbs")
+    if seeded is None:
         return None
     schedule = (fcs_playoff_schedule if fcs else cfp_schedule)(session, season)
     played = [Played(g.home_id, g.away_id, g.winner) for g in schedule]
-    nxt = next_round(_slots(rounds), field, played, team.id)
+    nxt = next_round(_slots(rounds), seeded, played, team.id)
     if nxt is None or _scheduled(schedule, team.id, nxt.opponent):
         return None
     refs = team_refs(session, season, nxt.candidates)
+    recs = team_records(session, season, now, nxt.candidates)
 
     def entry(team_id: int) -> PlayoffEntry:
-        position = field.index(team_id) + 1
-        return PlayoffEntry(refs[team_id], position if position <= seeds else None)
+        position = seeded.index(team_id) + 1
+        ref = refs[team_id]
+        return PlayoffEntry(
+            ref,
+            position if position <= seeds else None,
+            recs.overall_of(ref),
+            recs.conference_of(ref),
+        )
 
     bowls = getattr(bracket, "quarterfinal_bowls", ())
     site = bowls[nxt.game_index] if not fcs and nxt.round_index == 1 and bowls else None
@@ -89,7 +100,7 @@ def playoff_next(session: Session, season: int, team: TeamRef, now: datetime) ->
         game = next((g for g in schedule if {g.home_id, g.away_id} == pair), None)
         if game is not None and not game.completed:
             deciding = DecidingGame(game.id, game.start_time)
-    position = field.index(team.id) + 1
+    position = seeded.index(team.id) + 1
     return PlayoffNext(
         title=f"{prefix} {names[nxt.round_index]}",
         site=site,

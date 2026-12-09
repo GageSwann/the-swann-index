@@ -1076,6 +1076,19 @@
       },
       "PlayoffEntry": {
         "properties": {
+          "conf_record": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Record"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "record": {
+            "$ref": "#/components/schemas/Record"
+          },
           "seed": {
             "anyOf": [
               {

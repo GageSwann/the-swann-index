@@ -3,12 +3,14 @@ from datetime import UTC, datetime
 import pytest
 
 from tsi.db.queries.playoff_games import PlayoffGame
-from tsi.db.queries.team_info import TeamRef
+from tsi.db.queries.team_info import Record, TeamRef
 from tsi.services.read import playoff_next as module
+from tsi.services.read.game_card import Records
 from tsi.sim.cfp_brackets import OfficialCfpBracket
 
 SLUGS = tuple(f"t{seed}" for seed in range(1, 13))
 NOW = datetime(2026, 12, 10, tzinfo=UTC)
+RECORDS = Records(overall={108: Record(10, 3), 109: Record(11, 2)}, conference={})
 
 
 def ref(team_id: int) -> TeamRef:
@@ -45,6 +47,7 @@ def bracket(monkeypatch: pytest.MonkeyPatch):
         )
         monkeypatch.setattr(module, "cfp_schedule", lambda *_: schedule)
         monkeypatch.setattr(module, "team_refs", lambda _s, _y, ids: {i: ref(i) for i in ids})
+        monkeypatch.setattr(module, "team_records", lambda *_: RECORDS)
 
     return install
 
@@ -60,7 +63,10 @@ def test_a_bye_team_waits_on_its_first_round_game(bracket) -> None:
         1,
         None,
     )
-    assert [(c.team.id, c.seed) for c in nxt.candidates] == [(108, 8), (109, 9)]
+    assert [(c.team.id, c.seed, c.record) for c in nxt.candidates] == [
+        (108, 8, Record(10, 3)),
+        (109, 9, Record(11, 2)),
+    ]
     assert nxt.deciding_game is not None and nxt.deciding_game.id == 108109
 
 

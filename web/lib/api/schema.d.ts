@@ -523,6 +523,8 @@ export interface components {
         };
         /** PlayoffEntry */
         PlayoffEntry: {
+            conf_record?: components["schemas"]["Record"] | null;
+            record?: components["schemas"]["Record"];
             /** Seed */
             seed: number | null;
             team: components["schemas"]["TeamRef"];
