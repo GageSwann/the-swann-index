@@ -43,11 +43,13 @@ Things learned the hard way. `CLAUDE.md` keeps the short version of each; the de
 
 Both PCs have one; it is where heavy work runs (§1).
 - **Work PC** (it can't reach Neon at all): local Postgres 17, 2014–2026 re-ingested from the CFBD disk cache, current through Nov 9; no production snapshot or pick history. #145 was measured on it.
-- **Home PC:** portable PostgreSQL 17.11 (EDB binaries, no admin rights or service) in `%LOCALAPPDATA%\Programs\PostgreSQL17`, database `tsi`, trust auth on localhost only. Start it after a reboot: `pg_ctl -D "%LOCALAPPDATA%\Programs\PostgreSQL17\data" -l "%LOCALAPPDATA%\Programs\PostgreSQL17\server.log" start` (from its `bin`).
+- **Home PC:** portable PostgreSQL 17.11 (EDB binaries, no admin rights or service) in `%LOCALAPPDATA%\Programs\PostgreSQL17`, database `tsi`, trust auth on localhost only. Start it after a reboot: `pg_ctl -D "%LOCALAPPDATA%\Programs\PostgreSQL17\data" -l "%LOCALAPPDATA%\Programs\PostgreSQL17\server.log" start` (from its `bin`). After a reboot that didn't stop it cleanly, it finds its old `postmaster.pid` ("another server might be running; trying to start server anyway"), recovers by itself, and logs "database system is ready to accept connections" in `server.log`; in Git Bash the `pg_ctl -w start` call can still fail to return. Check `server.log` or `netstat -ano | grep :5432` instead of waiting, and leave that shell alone (stopping it can take the server down). 2026-12-08: at migration head, data through Dec 8.
 - **Point tools at it** by setting both `DATABASE_URL` and `DATABASE_URL_DIRECT` to `postgresql+psycopg://postgres@localhost:5432/tsi` for the command. Alembic and the DB tests use the direct one; setting only one sends them to `dev`.
 - The server must use `timezone = UTC` (Neon's), or three API tests fail on `-05:00` timestamps.
 - **After a rebuild on the local copy** (#152) the newest local run can be a rebuilt weekday without a sim (the copy has no real run after its last `tsi run`), so the local `/playoff` answers 404. Run `tsi run --no-ingest` locally to get a current run, as production has.
 - Building one: re-ingest from the CFBD disk cache (`tsi ingest season --season 2014 --through 2026`, no transfer, ~11 CFBD calls for the current season, no live-only tables), or one `pg_dump` of `dev` (~63 MB of transfer, every table including snapshots and picks). Then `alembic upgrade head` and one `tsi run`.
+- **Refreshing one** (done on the home PC 2026-12-08, a month after its last load): `alembic upgrade head` (ask the owner first, as for any database), `tsi ingest season --season 2026` (~11 CFBD calls; finished seasons come from the disk cache), `tsi run --no-ingest`, `tsi check --season 2026`. The first run grades the copy's own old local picks (nothing to do with the real Book) and refits last season's components (next bullet).
+- **The carries on a cache-built copy:** its 2025 stats don't fingerprint like production's, so local runs log "saved component fit of 2025 no longer matches the stats; fitting it again" (#177) and refit it: correct, just slower and ~0.5 MB more to read. The Elo carry (#146) does match. Don't rebuild the committed carries from such a copy; production's data is what they must match.
 
 ## 3. Database and SQLAlchemy
 
@@ -123,6 +125,8 @@ Both PCs have one; it is where heavy work runs (§1).
 - **GitHub Actions:** `astral-sh/setup-uv` has no floating major tag; pin the exact version (e.g. `v10.3.0`).
 
 ## 9. Web
+
+- **Local `web/.env.local`:** `TSI_API_URL` points at your local API; `REVALIDATE_TOKEN` can be any random value there (`python -c "import secrets; print(secrets.token_urlsafe(32))"`): a local revalidate request only has to match the same file. The live site's token lives in Vercel and the `REVALIDATE_TOKEN` GitHub secret. Any change under `web/` (even a comment in `web/.env.example`) starts a full Vercel build that reads the live API, so keep such notes in the docs.
 
 **Next.js 16**
 - Newer than training data: read the guide in `web/node_modules/next/dist/docs/` before writing Next.js code (`web/AGENTS.md`; `next dev` rewrites that file, commit it as is). Cache Components are on (`"use cache"` + cache tags, not `revalidate` exports).
@@ -208,7 +212,8 @@ Both PCs have one; it is where heavy work runs (§1).
 - **A page that reloads forever in `next dev`** (server log: "Compiled in 0ms" before each reload; 2026-11-30, #213) was a stale `.next/dev` left by a stopped server, not the page: a copy of `web/` without `.next` was fine. Check there before debugging the page.
 - **Stale `next dev` processes** survive sessions and can keep a port or lock `web/.next/dev`: list `node` processes with their command lines (`Get-CimInstance Win32_Process`, or `Get-NetTCPConnection -LocalPort 3005 -State Listen`) and stop the stale one before starting another or deleting `.next`. Deleting `.next` under a running dev server crashes it; a stale one can serve old CSS.
 - The auto-mode permission check blocks disabling a workflow (`gh workflow disable`: ask the owner to run it) and stopping processes matched broadly by name (stop the one PID you started, after checking its command line).
-- **`Path.write_text` on Windows writes CRLF**: pass `newline="\n"` in edit scripts (git normalizes `docs/` and code on commit and warns "CRLF will be replaced by LF"; `.claude/` keeps what it gets: the #224 commit turned the runbook and `api_bytes.py` CRLF, restored with the next docs commit; check with `file <path>`, since `grep -c $''` in Git Bash misses them).
+- **`Path.write_text` on Windows writes CRLF**: pass `newline="\n"` in edit scripts (git normalizes `docs/` and code on commit and warns "CRLF will be replaced by LF"; `.claude/` keeps what it gets: the #224 commit turned the runbook and `api_bytes.py` CRLF, restored with the next docs commit; check with `file <path>`, since `grep -c $'
+'` in Git Bash misses them).
 - **Prettier and `[slug]` paths:** `npx prettier --write "app/cfb/teams/[slug]/page.tsx"` finds nothing (the brackets are a glob); pass the folder (`app/cfb/teams`) instead.
 - **Renaming an untracked file:** `git mv` refuses it; just `mv` (don't `git rm --cached` the old path first: that stages a deletion of a tracked file).
 - **Playwright quirks:** `Locator.screenshot` has no `clip` (use `page.screenshot(clip=...)`); a JS regex like `/\n/` inside a Python string reaches the page as a broken regex: use `split(String.fromCharCode(10))`.
