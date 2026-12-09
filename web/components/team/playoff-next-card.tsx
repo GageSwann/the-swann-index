@@ -3,7 +3,6 @@ import Link from "next/link"
 import { CardHeading } from "@/components/home/game-of-week"
 import type { PlayoffNext, TeamRecord, TeamRef } from "@/lib/api/types"
 import { record } from "@/lib/format/numbers"
-import { formatShortDay } from "@/lib/format/time"
 import { cfb } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
@@ -15,8 +14,8 @@ type Entry = PlayoffNext["candidates"][number]
 /**
  * A playoff team's next round before CFBD lists the game (owner, #227): a bye team, or a
  * winner waiting on another game. In the Next Game card's frame: the round (and the CFP
- * quarterfinal's bowl), "Date to be announced", the team with its seed, and the opponent
- * or the teams that can still get there, side by side, with the deciding game's link. No
+ * quarterfinal's bowl), "Date TBA", the team with its seed, and the opponent
+ * or the teams that can still get there, side by side, each with its record. No
  * prediction until the game is on the schedule (the next nightly run publishes it).
  */
 export function PlayoffNextCard({
@@ -34,7 +33,6 @@ export function PlayoffNextCard({
   neutral: boolean // the CFP's rounds are at neutral sites; the FCS's at the higher seed
   link?: { href: string; label: string }
 }) {
-  const deciding = next.deciding_game
   return (
     <section aria-labelledby="next-game" className="flex h-full min-w-0 flex-col gap-2">
       <CardHeading id="next-game" title="Next Game" link={link} />
@@ -51,12 +49,12 @@ export function PlayoffNextCard({
               Upcoming
             </span>
           </div>
-          <p className="text-sm text-muted-foreground">Date to be announced</p>
+          <p className="text-sm text-muted-foreground">Date TBA</p>
         </div>
 
         <div
           className={cn(
-            "grid gap-x-4",
+            "grid gap-x-3 sm:gap-x-4",
             // Two teams side by side need more than half a phone's card: that side keeps
             // its width and the team across from it takes the rest (#230).
             !next.opponent && next.candidates.length === 2
@@ -67,19 +65,15 @@ export function PlayoffNextCard({
           {next.opponent ? (
             <Side entry={next.opponent} />
           ) : (
-            <Candidates entries={next.candidates} deciding={deciding} />
+            <Candidates entries={next.candidates} />
           )}
           <span className="self-center text-sm text-muted-foreground">
             {neutral ? <NeutralTag /> : "vs"}
           </span>
-          <Side
-            entry={{ team, seed: next.seed ?? null }}
-            line={`${record(rec.wins, rec.losses, rec.ties)}${conf ? ` (${record(conf.wins, conf.losses, conf.ties)})` : ""}`}
-            alignEnd
-          />
+          <Side entry={{ team, seed: next.seed ?? null }} line={recordLine(rec, conf)} alignEnd />
         </div>
 
-        <p className="border-t border-border pt-4 text-sm text-muted-foreground">
+        <p className="border-t border-border pt-4 text-center text-sm text-muted-foreground">
           {next.opponent
             ? "TSI publishes its prediction once the game is on the schedule."
             : "TSI publishes its prediction once the matchup is set."}
@@ -92,26 +86,20 @@ export function PlayoffNextCard({
 /**
  * The teams that can still reach this game, side by side with "or" between (owner's pick
  * of four layouts, #229), at the size of the team across from them (#230): logo, then seed
- * and abbreviation, each linked to its team, and
- * under them the deciding game's day linked to its game center. Wraps past two.
+ * and abbreviation, each linked to its team, and under them its record (#231). Wraps past
+ * two.
  */
-function Candidates({
-  entries,
-  deciding,
-}: {
-  entries: Entry[]
-  deciding: PlayoffNext["deciding_game"]
-}) {
+function Candidates({ entries }: { entries: Entry[] }) {
   return (
-    <div className="flex min-w-0 flex-col items-start gap-2">
-      <ul className="flex flex-wrap items-start gap-x-3 gap-y-2">
-        {entries.map((c, i) => (
-          <li key={c.team.id} className="flex items-start gap-3">
-            {i > 0 && (
-              <span className="mt-3.5 text-sm text-muted-foreground" aria-hidden>
-                or
-              </span>
-            )}
+    <ul className="flex min-w-0 flex-wrap items-start gap-x-2 gap-y-2 sm:gap-x-3">
+      {entries.map((c, i) => (
+        <li key={c.team.id} className="flex items-start gap-2 sm:gap-3">
+          {i > 0 && (
+            <span className="mt-3.5 text-sm text-muted-foreground" aria-hidden>
+              or
+            </span>
+          )}
+          <div className="flex flex-col items-center gap-2">
             <Link
               href={cfb.team(c.team.slug)}
               aria-label={c.team.school}
@@ -123,23 +111,22 @@ function Candidates({
                 {c.team.abbreviation ?? c.team.school}
               </span>
             </Link>
-          </li>
-        ))}
-      </ul>
-      <span className="text-sm text-muted-foreground">
-        {deciding ? (
-          <Link
-            href={cfb.game(deciding.id)}
-            className="underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
-          >
-            Winner · {formatShortDay(deciding.start_time)}
-          </Link>
-        ) : (
-          "Winner advances"
-        )}
-      </span>
-    </div>
+            {c.record && (
+              <span className="text-sm whitespace-nowrap text-muted-foreground">
+                {recordLine(c.record, c.conf_record)}
+              </span>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
   )
+}
+
+/** "12-1 (8-1)": the record, then the conference record (none for an independent). */
+function recordLine(rec: TeamRecord, conf: TeamRecord | null | undefined): string {
+  const overall = record(rec.wins, rec.losses, rec.ties)
+  return conf ? `${overall} (${record(conf.wins, conf.losses, conf.ties)})` : overall
 }
 
 /**
