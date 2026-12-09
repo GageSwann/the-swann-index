@@ -54,7 +54,16 @@ export function PlayoffNextCard({
           <p className="text-sm text-muted-foreground">Date to be announced</p>
         </div>
 
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-x-4">
+        <div
+          className={cn(
+            "grid gap-x-4",
+            // Two teams side by side need more than half a phone's card: that side keeps
+            // its width and the team across from it takes the rest (#230).
+            !next.opponent && next.candidates.length === 2
+              ? "grid-cols-[minmax(max-content,1fr)_auto_minmax(0,1fr)]"
+              : "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+          )}
+        >
           {next.opponent ? (
             <Side entry={next.opponent} />
           ) : (
@@ -82,7 +91,8 @@ export function PlayoffNextCard({
 
 /**
  * The teams that can still reach this game, side by side with "or" between (owner's pick
- * of four layouts, #229): logo, then seed and abbreviation, each linked to its team, and
+ * of four layouts, #229), at the size of the team across from them (#230): logo, then seed
+ * and abbreviation, each linked to its team, and
  * under them the deciding game's day linked to its game center. Wraps past two.
  */
 function Candidates({
@@ -98,17 +108,17 @@ function Candidates({
         {entries.map((c, i) => (
           <li key={c.team.id} className="flex items-start gap-3">
             {i > 0 && (
-              <span className="mt-3 text-sm text-muted-foreground" aria-hidden>
+              <span className="mt-3.5 text-sm text-muted-foreground" aria-hidden>
                 or
               </span>
             )}
             <Link
               href={cfb.team(c.team.slug)}
               aria-label={c.team.school}
-              className="group flex flex-col items-center gap-1.5"
+              className="group flex flex-col items-center gap-2"
             >
-              <TeamLogo team={c.team} size={44} />
-              <span className="text-lg leading-tight font-bold whitespace-nowrap font-stretch-condensed group-hover:underline">
+              <TeamLogo team={c.team} size={48} />
+              <span className="text-2xl leading-tight font-bold whitespace-nowrap font-stretch-condensed group-hover:underline">
                 <Seed seed={c.seed} />
                 {c.team.abbreviation ?? c.team.school}
               </span>
@@ -132,7 +142,10 @@ function Candidates({
   )
 }
 
-/** "(8) " before a seeded team's name, the bracket's way (an unseeded FCS team has none). */
+/**
+ * "(1) " before a seeded team's name, the bracket's way, like "#19 " before a ranked team on
+ * the game cards (owner, #230; an unseeded FCS team has none).
+ */
 function Seed({ seed }: { seed: number | null | undefined }) {
   if (seed == null) return null
   return <span className="text-muted-foreground tabular-nums">({seed}) </span>
@@ -160,15 +173,11 @@ function Side({
       >
         <TeamLogo team={entry.team} size={48} />
         <span className="max-w-full text-2xl leading-tight font-bold text-balance font-stretch-condensed group-hover:underline">
+          <Seed seed={entry.seed} />
           {entry.team.school}
         </span>
       </Link>
-      <span className="text-sm text-muted-foreground">
-        <span className="whitespace-nowrap">
-          {entry.seed != null ? `No. ${entry.seed} seed` : "Unseeded"}
-        </span>
-        {line && <span className="whitespace-nowrap"> · {line}</span>}
-      </span>
+      {line && <span className="text-sm text-muted-foreground">{line}</span>}
     </div>
   )
 }
