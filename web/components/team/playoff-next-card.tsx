@@ -16,7 +16,7 @@ type Entry = PlayoffNext["candidates"][number]
  * A playoff team's next round before CFBD lists the game (owner, #227): a bye team, or a
  * winner waiting on another game. In the Next Game card's frame: the round (and the CFP
  * quarterfinal's bowl), "Date to be announced", the team with its seed, and the opponent
- * or "Winner of" the teams that can still get there, with the deciding game's link. No
+ * or the teams that can still get there, side by side, with the deciding game's link. No
  * prediction until the game is on the schedule (the next nightly run publishes it).
  */
 export function PlayoffNextCard({
@@ -58,33 +58,7 @@ export function PlayoffNextCard({
           {next.opponent ? (
             <Side entry={next.opponent} />
           ) : (
-            <div className="flex min-w-0 flex-col gap-2">
-              <span className="text-sm text-muted-foreground">Winner of</span>
-              <ul className="space-y-2">
-                {next.candidates.map((c) => (
-                  <li key={c.team.id}>
-                    <Link
-                      href={cfb.team(c.team.slug)}
-                      className="group flex min-w-0 items-center gap-2.5"
-                    >
-                      <TeamLogo team={c.team} size={28} />
-                      <span className="truncate text-lg font-bold font-stretch-condensed group-hover:underline">
-                        <Seed seed={c.seed} />
-                        {c.team.school}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              {deciding && (
-                <Link
-                  href={cfb.game(deciding.id)}
-                  className="text-sm text-muted-foreground underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
-                >
-                  {formatShortDay(deciding.start_time)}: game center
-                </Link>
-              )}
-            </div>
+            <Candidates entries={next.candidates} deciding={deciding} />
           )}
           <span className="self-center text-sm text-muted-foreground">
             {neutral ? <NeutralTag /> : "vs"}
@@ -103,6 +77,58 @@ export function PlayoffNextCard({
         </p>
       </div>
     </section>
+  )
+}
+
+/**
+ * The teams that can still reach this game, side by side with "or" between (owner's pick
+ * of four layouts, #229): logo, then seed and abbreviation, each linked to its team, and
+ * under them the deciding game's day linked to its game center. Wraps past two.
+ */
+function Candidates({
+  entries,
+  deciding,
+}: {
+  entries: Entry[]
+  deciding: PlayoffNext["deciding_game"]
+}) {
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-2">
+      <ul className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        {entries.map((c, i) => (
+          <li key={c.team.id} className="flex items-start gap-3">
+            {i > 0 && (
+              <span className="mt-3 text-sm text-muted-foreground" aria-hidden>
+                or
+              </span>
+            )}
+            <Link
+              href={cfb.team(c.team.slug)}
+              aria-label={c.team.school}
+              className="group flex flex-col items-center gap-1.5"
+            >
+              <TeamLogo team={c.team} size={44} />
+              <span className="text-lg leading-tight font-bold whitespace-nowrap font-stretch-condensed group-hover:underline">
+                <Seed seed={c.seed} />
+                {c.team.abbreviation ?? c.team.school}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <span className="text-sm text-muted-foreground">
+        {deciding ? (
+          <Link
+            href={cfb.game(deciding.id)}
+            className="underline decoration-muted-foreground underline-offset-4 hover:text-foreground hover:decoration-foreground"
+          >
+            Winner · {formatShortDay(deciding.start_time)}
+          </Link>
+        ) : (
+          "Winner advances"
+        )}
+      </span>
+    </div>
   )
 }
 
@@ -138,8 +164,10 @@ function Side({
         </span>
       </Link>
       <span className="text-sm text-muted-foreground">
-        {entry.seed != null ? `No. ${entry.seed} seed` : "Unseeded"}
-        {line && ` · ${line}`}
+        <span className="whitespace-nowrap">
+          {entry.seed != null ? `No. ${entry.seed} seed` : "Unseeded"}
+        </span>
+        {line && <span className="whitespace-nowrap"> · {line}</span>}
       </span>
     </div>
   )
